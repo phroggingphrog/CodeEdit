@@ -1,5 +1,5 @@
 {
-  "originHash" : "01191ca9685501db65981a6fd21ab2d11c32196633d4cb776b5bb25908ed212f",
+  "originHash" : "13d710247fbc327b8d3246f3394548b066b2293c359e611efbe44343a9f62012",
   "pins" : [
     {
       "identity" : "aboutwindow",
@@ -269,15 +269,6 @@
       "state" : {
         "revision" : "08ef81eb8620617b55b08868126707ad72bf754f",
         "version" : "0.25.0"
-      }
-    },
-    {
-      "identity" : "swiftui-introspect",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/siteline/SwiftUI-Introspect.git",
-      "state" : {
-        "revision" : "a2b5e92c15dbfe009b48df15cb830e868c723ed4",
-        "version" : "27.2.0"
       }
     },
     {

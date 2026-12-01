@@ -86,7 +86,7 @@ xcodebuild -project CodeEdit.xcodeproj -scheme CodeEdit -destination 'platform=m
   -skipMacroValidation -skipPackagePluginValidation -resolvePackageDependencies
 ```
 
-The package refresh started with 34 pins. Updating SnapshotTesting to 1.19.7 added Swift Custom Dump and Swift Issue Reporting, for 36 pins in the final graph. SnapshotTesting now allows SwiftSyntax 604.0.0, and its assertions use `assertSnapshot(of:)`. Xcode 27.2 resolved the committed versions and built both test targets.
+The package refresh started with 34 pins. SnapshotTesting 1.19.7 added Swift Custom Dump and Swift Issue Reporting. The native Settings changes replaced both SwiftUI Introspect call sites, so the final graph has 35 pins. SnapshotTesting now allows SwiftSyntax 604.0.0, and its assertions use `assertSnapshot(of:)`. Xcode 27.2 resolved the updated graph and built both test targets with the new snapshot packages.
 
 Upgraded: CodeEditSourceEditor 0.15.2, GRDB 7.12.1 (major), Sparkle 2.10.1, SwiftUI-Introspect 27.2.0 (major, renumbered to macOS releases), SwiftLintPlugin 0.65.0, swift-async-algorithms 1.1.7, swift-collections 1.7.7, LanguageServerProtocol 0.14.2, ZIPFoundation 0.9.21, plus the transitive patches JSONRPC 0.9.2, Queue 0.2.2, Rearrange 2.1.1, ProcessEnv 1.0.1, TextStory 0.9.2 and tree-sitter 0.25.10.
 
@@ -97,7 +97,7 @@ Held, with the blocking constraint:
 - **swift-glob 0.2.0** — `LanguageClient` 0.8.2 requires `from: 0.0.0` (`< 1.0.0`); 1.0.0 is blocked upstream.
 - **SwiftTerm** — pinned to the `codeedit` fork branch (`2f36f54`); the fork publishes no tags and the branch head still matches the pin.
 
-Call-site migrations: `SoftwareUpdater` now supplies the appcast URL through `SPUUpdaterDelegate.feedURLString(for:)` and clears the feed URL the deprecated `setFeedURL` persisted (Sparkle deprecated it in 2.10; the baseline emitted two deprecation warnings). The two `SwiftUIIntrospect` call sites gained `.v26, .v27`: introspect matches `isCurrent`, so a list ending at `.v15` silently disabled both modifiers on macOS 27.
+Call-site migrations: `SoftwareUpdater` now supplies the appcast URL through `SPUUpdaterDelegate.feedURLString(for:)` and clears the feed URL the deprecated `setFeedURL` persisted. Menu and Settings share one main-actor updater controller. The two Settings call sites now use native SwiftUI APIs instead of SwiftUI Introspect.
 
 `The folder “Output” doesn’t exist.` is not fixed by SwiftLintPlugin 0.65.0 — `Plugins/SwiftLint/main.swift` is byte-identical to 0.59.1 and still passes `outputFilesDirectory` without creating it. The diagnostic is non-fatal (`TEST BUILD SUCCEEDED`). For a clean log either pre-create `Output` in each `BuildToolPluginIntermediates/*/SwiftLint` directory, or set `DISABLE_SWIFTLINT=1` for local builds (the plugin then returns no commands) and keep `swiftlint --strict` in `.github/workflows/lint.yml` as the enforcing pass. A real fix belongs upstream in the plugin; package checkouts are never edited.
 
