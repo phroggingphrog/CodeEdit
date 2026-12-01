@@ -18,8 +18,8 @@ final class StopTaskToolbarItem: NSToolbarItem {
 
     /// The listener that listens to the active task's status publisher. Is updated frequently as the active task
     /// changes.
-    private nonisolated(unsafe) var statusListener: AnyCancellable?
-    private nonisolated(unsafe) var otherListeners: Set<AnyCancellable> = []
+    nonisolated(unsafe) private var statusListener: AnyCancellable?
+    nonisolated(unsafe) private var otherListeners: Set<AnyCancellable> = []
 
     init?(workspace: WorkspaceDocument) {
         guard let taskManager = workspace.taskManager else { return nil }

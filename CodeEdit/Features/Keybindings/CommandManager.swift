@@ -29,7 +29,7 @@ final class CommandManager: ObservableObject {
         commandsList = [:]
     }
 
-    static nonisolated(unsafe) let shared: CommandManager = .init()
+    nonisolated(unsafe) static let shared: CommandManager = .init()
 
     func addCommand(name: String, title: String, id: String, command: @escaping () -> Void) {
         let command = Command.init(id: name, title: title, closureWrapper: command)

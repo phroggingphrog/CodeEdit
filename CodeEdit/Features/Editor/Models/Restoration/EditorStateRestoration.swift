@@ -26,7 +26,7 @@ final class EditorStateRestoration {
     /// Optional here so we can gracefully catch errors.
     /// The nice thing is this feature is optional in that if we don't have it available the user's experience is
     /// degraded but not catastrophic.
-    static nonisolated(unsafe) let shared: EditorStateRestoration? = try? EditorStateRestoration()
+    nonisolated(unsafe) static let shared: EditorStateRestoration? = try? EditorStateRestoration()
 
     private static let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "",

@@ -12,8 +12,8 @@ import Foundation
 enum Limiter {
     // Keep track of debounce timers and throttle states
     /// Timers are created and invalidated on the main run loop; all access stays on the main actor.
-    private static nonisolated(unsafe) var debounceTimers: [AnyHashable: Timer] = [:]
-    private static nonisolated(unsafe) var throttleLastExecution: [AnyHashable: Date] = [:]
+    nonisolated(unsafe) private static var debounceTimers: [AnyHashable: Timer] = [:]
+    nonisolated(unsafe) private static var throttleLastExecution: [AnyHashable: Date] = [:]
 
     /// Debounces an action with a specified duration and identifier.
     /// - Parameters:

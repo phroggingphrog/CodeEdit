@@ -10,7 +10,7 @@ import AppKit
 
 public class FeedbackModel: ObservableObject {
 
-    public static nonisolated(unsafe) let shared: FeedbackModel = .init()
+    nonisolated(unsafe) public static let shared: FeedbackModel = .init()
 
     private let keychain = CodeEditKeychain()
 

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SplitViewControllerLayoutValueKey: _ViewTraitKey {
-    static nonisolated(unsafe) let defaultValue: () -> SplitViewController? = { nil }
+    nonisolated(unsafe) static let defaultValue: () -> SplitViewController? = { nil }
 }
 
 struct SplitViewItemCollapsedViewTraitKey: _ViewTraitKey {
