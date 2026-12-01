@@ -30,7 +30,7 @@ struct SettingsForm<Content: View>: View {
                 }
             }
         }
-        .safeAreaInset(edge: .top, spacing: -50) {
+        .safeAreaInset(edge: .top, spacing: 0) {
             EffectView(.menu)
                 .opacity(isScrolledDown ? 0 : 1)
                 .transaction { transaction in
