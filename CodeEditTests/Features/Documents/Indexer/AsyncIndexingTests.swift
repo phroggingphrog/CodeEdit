@@ -18,11 +18,11 @@ final class AsyncIndexingTests: XCTestCase {
 
         let asyncManager = SearchIndexer.AsyncManager(index: index)
         let expectation = XCTestExpectation(description: "Async operations completed")
-        let tempFile1 = TemporaryFile().url
-        let tempFile2 = TemporaryFile().url
+        let firstFile = TemporaryFile()
+        let secondFile = TemporaryFile()
 
         Task {
-            let results = await asyncManager.addFiles(urls: [tempFile1, tempFile2])
+            let results = await asyncManager.addFiles(urls: [firstFile.url, secondFile.url])
             XCTAssertEqual(results.count, 2, "Unexpected indexing results.")
             asyncManager.index.flush()
             let documents = asyncManager.index.documents()

@@ -30,6 +30,12 @@ class CEActiveTaskTests {
 
     @Test(arguments: [Shell.zsh, Shell.bash])
     func testRunMethod(_ shell: Shell) async throws {
+        let task = CETask(
+            name: "Test Task",
+            command: "echo $STATE",
+            environmentVariables: [CETask.EnvironmentVariable(key: "STATE", value: "Testing")]
+        )
+        let activeTask = CEActiveTask(task: task)
         activeTask.run(workspaceURL: nil, shell: shell)
         await waitForExpectation(timeout: .seconds(10)) {
             activeTask.status == .running
@@ -50,7 +56,8 @@ class CEActiveTaskTests {
 
     @Test(arguments: [Shell.zsh, Shell.bash])
     func testHandleProcessFinished(_ shell: Shell) async throws {
-        task.command = "aNon-existentCommand"
+        let task = CETask(name: "Test Task", command: "aNon-existentCommand")
+        let activeTask = CEActiveTask(task: task)
         activeTask.run(workspaceURL: nil, shell: shell)
         activeTask.waitForExit()
 
@@ -63,6 +70,8 @@ class CEActiveTaskTests {
 
     @Test(arguments: [Shell.zsh, Shell.bash])
     func testClearOutput(_ shell: Shell) async throws {
+        let task = CETask(name: "Test Task", command: "echo $STATE")
+        let activeTask = CEActiveTask(task: task)
         activeTask.run(workspaceURL: nil, shell: shell)
         activeTask.waitForExit()
 
