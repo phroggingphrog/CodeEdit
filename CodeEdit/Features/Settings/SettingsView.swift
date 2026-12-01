@@ -251,7 +251,6 @@ struct SettingsView: View {
 
 class SettingsViewModel: ObservableObject {
     @Published var backButtonVisible: Bool = false
-    @Published var scrolledToTop: Bool = false
 
     /// Holds a monitor closure for the `keyDown` event
     private var keyDownEventMonitor: Any?

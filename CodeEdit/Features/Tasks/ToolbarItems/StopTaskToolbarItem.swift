@@ -31,7 +31,8 @@ final class StopTaskToolbarItem: NSToolbarItem {
         let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
         image = image?.withSymbolConfiguration(config) ?? image
 
-        paletteLabel = "Stop Task"
+        label = "Stop Task"
+        paletteLabel = label
         toolTip = "Stop the selected task"
         target = self
         isEnabled = false

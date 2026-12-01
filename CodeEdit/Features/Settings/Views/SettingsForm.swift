@@ -12,7 +12,7 @@ struct SettingsForm<Content: View>: View {
     private var colorScheme
     @Environment(\.controlActiveState)
     private var activeState
-    @EnvironmentObject var model: SettingsViewModel
+    @State private var isScrolledDown = false
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -24,16 +24,15 @@ struct SettingsForm<Content: View>: View {
             .contentMargins(.top, 50, for: .scrollIndicators)
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top >= 20.0
-            } action: { _, isScrolledDown in
-                guard model.scrolledToTop != isScrolledDown else { return }
+            } action: { _, scrolledDown in
                 withAnimation {
-                    model.scrolledToTop = isScrolledDown
+                    isScrolledDown = scrolledDown
                 }
             }
         }
         .safeAreaInset(edge: .top, spacing: -50) {
             EffectView(.menu)
-                .opacity(!model.scrolledToTop ? 1 : 0)
+                .opacity(isScrolledDown ? 0 : 1)
                 .transaction { transaction in
                     transaction.animation = nil
                 }
@@ -47,7 +46,7 @@ struct SettingsForm<Content: View>: View {
                     )
                     .frame(height: colorScheme == .dark || activeState == .inactive ? 1 : 2)
                     .padding(.bottom, colorScheme == .dark || activeState == .inactive ? -1 : -2)
-                    .opacity(!model.scrolledToTop ? 1 : 0)
+                    .opacity(isScrolledDown ? 0 : 1)
                     .transition(.opacity)
                 }
                 .ignoresSafeArea()

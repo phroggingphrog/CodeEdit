@@ -115,6 +115,11 @@ extension CodeEditWindowController {
             toolbarItem.label = "Branch"
             toolbarItem.paletteLabel = "Branch"
             toolbarItem.toolTip = "Switch Branch"
+            let overflow = NSMenuItem(title: toolbarItem.label, action: nil, keyEquivalent: "")
+            let branches = NSMenu(title: toolbarItem.label)
+            branches.delegate = self
+            overflow.submenu = branches
+            toolbarItem.menuFormRepresentation = overflow
             toolbarItem.view = NSHostingView(
                 rootView: ToolbarBranchPicker(
                     workspaceFileManager: workspace?.workspaceFileManager
@@ -176,9 +181,21 @@ extension CodeEditWindowController {
         toolbarItem.paletteLabel = "Notifications"
         toolbarItem.toolTip = "Show notifications"
         guard let workspace else { return nil }
+        let overflow = NSMenuItem(
+            title: toolbarItem.label,
+            action: #selector(toggleToolbarNotifications),
+            keyEquivalent: ""
+        )
+        overflow.target = self
+        toolbarItem.menuFormRepresentation = overflow
         let view = NSHostingView(rootView: NotificationToolbarItem().environmentObject(workspace))
         toolbarItem.view = view
         return toolbarItem
+    }
+
+    @objc
+    private func toggleToolbarNotifications() {
+        workspace?.notificationPanel.toggleNotificationsVisibility()
     }
 
     private func activityViewerItem() -> NSToolbarItem? {
@@ -212,5 +229,33 @@ extension CodeEditWindowController {
 
         toolbarItem.view = view
         return toolbarItem
+    }
+}
+
+extension CodeEditWindowController: NSMenuDelegate {
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        guard let sourceControl = workspace?.workspaceFileManager?.sourceControlManager else { return }
+        for branch in sourceControl.orderedLocalBranches {
+            let item = NSMenuItem(title: branch.name, action: #selector(switchToolbarBranch(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = branch
+            item.state = branch == sourceControl.currentBranch ? .on : .off
+            menu.addItem(item)
+        }
+    }
+
+    @objc
+    private func switchToolbarBranch(_ sender: NSMenuItem) {
+        guard let branch = sender.representedObject as? GitBranch,
+              let sourceControl = workspace?.workspaceFileManager?.sourceControlManager,
+              branch != sourceControl.currentBranch else { return }
+        Task {
+            do {
+                try await sourceControl.checkoutBranch(branch: branch)
+            } catch {
+                await sourceControl.showAlertForError(title: "Failed to checkout", error: error)
+            }
+        }
     }
 }

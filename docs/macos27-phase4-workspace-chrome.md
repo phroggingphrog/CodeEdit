@@ -18,6 +18,7 @@ binary. Those guards were collapsed rather than "upgraded", which is most of the
 | Dropped `showsBaselineSeparator`; deprecated in macOS 15 with "No longer supported" | `NSToolbar.showsBaselineSeparator` (deprecated) |
 | Collapsed the dead pre-26 layout (`unifiedCompact`, `labelOnly`, separate start/stop task items) | — |
 | Every item now sets `label` + `paletteLabel`, so clipped items name themselves in the overflow menu and to VoiceOver | `NSToolbarItem.label`, `.paletteLabel` |
+| Branch and Notifications use explicit overflow menu actions | `NSToolbarItem.menuFormRepresentation` |
 | `toolbarImmovableItemIdentifiers` pins both sidebar toggles and both tracking separators | `NSToolbarDelegate.toolbarImmovableItemIdentifiers` (macOS 13+) |
 | `allowsDisplayModeCustomization = false` — the toolbar is icon-only by design | `NSToolbar.allowsDisplayModeCustomization` (macOS 15+) |
 | The two sidebar toggles share one `sidebarToggleItem(...)` helper instead of duplicated blocks | — |
@@ -29,9 +30,7 @@ Preserved: item identifiers, ordering, the centred `activityViewer`/`notificatio
 ### Split view — `CodeEditSplitViewController.swift`
 - Removed the dead `#unavailable(macOS 26)` titlebar-separator guard and the dead 26/else branch in
   `splitViewDidResizeSubviews`.
-- Added `preferredThicknessFraction = 0.2` to the navigator item: double-clicking divider 0 and entering
-  full screen now restore a snapped width instead of a stale absolute one.
-  API: `NSSplitViewItem.preferredThicknessFraction` (macOS 10.11+).
+- Kept AppKit’s existing navigator divider behavior and CodeEdit’s 272-point drag snap. The review identified that a proportional default could persist different sidebar widths at different window sizes.
 - Unchanged: spring loading, `collapseBehavior`, haptic snapping, min width, and the
   `.splitViewWidth` / `.navigatorCollapsed` / `.inspectorCollapsed` persistence keys.
 

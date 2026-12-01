@@ -13,8 +13,6 @@ final class CodeEditSplitViewController: NSSplitViewController {
     static let maxSnapWidth: CGFloat = snapWidth + 10
     static let snapWidth: CGFloat = 272
     static let minSnapWidth: CGFloat = snapWidth - 10
-    /// Preferred share of the window taken by the navigator when the divider is reset.
-    static let navigatorThicknessFraction: CGFloat = 0.2
 
     private weak var workspace: WorkspaceDocument?
     private weak var navigatorViewModel: NavigatorAreaViewModel?
@@ -105,9 +103,6 @@ final class CodeEditSplitViewController: NSSplitViewController {
         navigator.isSpringLoaded = true
         navigator.minimumThickness = Self.minSidebarWidth
         navigator.collapseBehavior = .useConstraints
-        // Restores the snapped navigator width when a divider is double-clicked or the window
-        // enters full screen.
-        navigator.preferredThicknessFraction = Self.navigatorThicknessFraction
         return navigator
     }
 
