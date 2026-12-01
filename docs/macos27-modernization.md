@@ -22,6 +22,14 @@ Local evidence directory: `/Users/acha/phrog-workspace/_runner/CodeEdit-mini-ver
 
 The temporary desktop test job was unloaded and the normal Automation Mode authentication requirement restored after verification attempts.
 
+## Follow-up owned-fork audit — source revision 98791373
+
+The Mini checkout was fast-forwarded to `98791373` (deterministic fixture fixes and complete language-server setup isolation). A fresh Debug `CodeEdit` scheme build on Xcode 27.2 passed with local ad-hoc signing. `codesign --verify --deep --strict` passed for the built app.
+
+A fresh serial `-only-testing:CodeEditTests` attempt and a full `CodeEdit` scheme test attempt did not finish test execution. The serial launch stalled; the full attempt was interrupted after its 120-second timeout, with 15 seconds allowed for shutdown. CUA independently reported: “The Mac is locked and automatic unlock could not unlock it.” No desktop input or takeover was attempted, and the MacBook was not used. These interrupted runs do not establish a fresh unit or full-scheme pass for `98791373`. Earlier serial evidence remains historical evidence only.
+
+Logs and attempted result bundles are in `/Users/acha/phrog-workspace/_runner/mac-audit-20261201/`: `codeedit-debug.log`, `codeedit-units.log`, `codeedit-full.log`, and `codeedit-full-exit.json`. The full-scheme/UI gap remains open until the Mini is unlocked and the test-runner launch can be verified. The earlier SwiftLint output-directory and UI-runner failures remain explicitly recorded above.
+
 ## Fixes made during verification
 
 - Isolated AppKit-facing tests and language-server document operations to the main actor, fixing Swift 6 compilation errors and runtime executor assertions.
