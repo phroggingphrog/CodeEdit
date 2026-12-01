@@ -88,7 +88,7 @@ struct EditorLayoutView: View {
 }
 
 struct BelowToolbarEnvironmentKey: EnvironmentKey {
-    static var defaultValue: VerticalEdge.Set = .all
+    static let defaultValue: VerticalEdge.Set = .all
 }
 
 extension EnvironmentValues {

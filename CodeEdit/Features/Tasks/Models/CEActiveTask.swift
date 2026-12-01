@@ -10,7 +10,8 @@ import Combine
 import SwiftTerm
 
 /// Stores the state of a task once it's executed
-class CEActiveTask: ObservableObject, Identifiable, Hashable {
+@MainActor
+class CEActiveTask: ObservableObject, @MainActor Identifiable, @MainActor Hashable {
     /// The current progress of the task.
     @Published var output: CEActiveTaskTerminalView?
 

@@ -31,7 +31,7 @@ import Combine
 /// fetching it from the ``CEWorkspaceFileManager`` may require loading and caching multiple directories. Instead, it
 /// just makes a disconnected object and uses it for the preview. Then, when opening the file in the workspace it
 /// forces the file to be loaded and cached.
-final class CEWorkspaceFile: Codable, Comparable, Hashable, Identifiable, EditorTabRepresentable {
+final class CEWorkspaceFile: Codable, Comparable, Hashable, Identifiable, EditorTabRepresentable, @unchecked Sendable {
 
     /// The id of the ``CEWorkspaceFile``.
     var id: String
@@ -276,7 +276,8 @@ final class CEWorkspaceFile: Codable, Comparable, Hashable, Identifiable, Editor
 
     // MARK: Statics
     /// The default `FileManager` instance
-    static let fileManager = FileManager.default
+    /// `FileManager.default` is safe to share for these stateless queries; all access is serialized by the caller.
+    static nonisolated(unsafe) let fileManager = FileManager.default
 
     // MARK: Intents
     /// Allows the user to view the file or folder in the finder application

@@ -18,6 +18,12 @@ struct EditorTabsOverflowShadow: View {
     @Environment(\.controlActiveState)
     private var activeState
 
+    private var opacity: Double {
+        colorScheme == .dark
+            ? activeState == .inactive ? 0.25882353 : 1
+            : activeState == .inactive ? 0.09803922 : 0.25882353
+    }
+
     var body: some View {
         Rectangle()
             .frame(maxHeight: .infinity)
@@ -27,18 +33,13 @@ struct EditorTabsOverflowShadow: View {
                 LinearGradient(
                     gradient: Gradient(
                         stops: [
-                            Gradient.Stop(color: .black.opacity(0.75), location: 0),
-                            Gradient.Stop(color: .black.opacity(0.25), location: 0.5),
+                            Gradient.Stop(color: .black.opacity(0.75 * opacity), location: 0),
+                            Gradient.Stop(color: .black.opacity(0.25 * opacity), location: 0.5),
                             Gradient.Stop(color: .black.opacity(0), location: 1)
                         ]
                     ),
                     startPoint: startPoint,
                     endPoint: endPoint
-                )
-                .opacity(
-                    colorScheme == .dark
-                    ? activeState == .inactive ? 0.25882353 : 1
-                    : activeState == .inactive ? 0.09803922 : 0.25882353
                 )
             )
             .allowsHitTesting(false)

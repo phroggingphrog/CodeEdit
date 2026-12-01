@@ -8,7 +8,7 @@
 import Foundation
 
 /// A protocol defining the requirements for an object that can be searched using fuzzy matching.
-protocol FuzzySearchable {
+protocol FuzzySearchable: Sendable {
     var searchableString: String { get }
 
     /// Performs a fuzzy search on the conforming object's searchable string.

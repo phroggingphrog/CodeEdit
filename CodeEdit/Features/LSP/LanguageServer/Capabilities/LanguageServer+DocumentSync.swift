@@ -12,9 +12,10 @@ extension LanguageServer {
     /// Tells the language server we've opened a document and would like to begin working with it.
     /// - Parameter document: The code document to open.
     /// - Throws: Throws errors produced by the language server connection.
+    @MainActor
     func openDocument(_ document: DocumentType) async throws {
         do {
-            guard resolveOpenCloseSupport(), let content = await getIsolatedDocumentContent(document) else {
+            guard resolveOpenCloseSupport(), let content = getIsolatedDocumentContent(document) else {
                 return
             }
             logger.debug("Opening Document \(content.uri, privacy: .private)")
@@ -29,7 +30,7 @@ extension LanguageServer {
             )
             try await lspInstance.textDocumentDidOpen(DidOpenTextDocumentParams(textDocument: textDocument))
 
-            await updateIsolatedDocument(document)
+            updateIsolatedDocument(document)
         } catch {
             logger.warning("addDocument: Error \(error)")
             throw error
@@ -39,13 +40,14 @@ extension LanguageServer {
     /// Stops tracking a file and notifies the language server.
     /// - Parameter uri: The URI of the document to close.
     /// - Throws: Throws errors produced by the language server connection.
+    @MainActor
     func closeDocument(_ uri: String) async throws {
         do {
             guard resolveOpenCloseSupport(), let document = openFiles.document(for: uri) else { return }
             logger.debug("Closing document \(uri, privacy: .private)")
 
             openFiles.removeDocument(for: uri)
-            await clearIsolatedDocument(document)
+            clearIsolatedDocument(document)
 
             let params = DidCloseTextDocumentParams(textDocument: TextDocumentIdentifier(uri: uri))
             try await lspInstance.textDocumentDidClose(params)
@@ -78,6 +80,7 @@ extension LanguageServer {
     ///   - changes: An array of accumulated changes. It's suggested to throttle change notifications and send them
     ///              in groups.
     /// - Throws: Throws errors produced by the language server connection.
+    @MainActor
     func documentChanged(uri: String, changes: [DocumentChange]) async throws {
         do {
             logger.debug("Document updated, \(uri, privacy: .private)")
@@ -85,7 +88,7 @@ extension LanguageServer {
 
             switch resolveDocumentSyncKind() {
             case .full:
-                guard let content = await getIsolatedDocumentContent(document) else {
+                guard let content = getIsolatedDocumentContent(document) else {
                     logger.error("Failed to get isolated document content")
                     return
                 }

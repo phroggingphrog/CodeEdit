@@ -8,7 +8,8 @@
 import OSLog
 import LanguageServerProtocol
 
-class LanguageServerLogContainer: UtilityAreaOutputSource {
+/// Log messages are appended from language-server callbacks and consumed as an async stream.
+class LanguageServerLogContainer: UtilityAreaOutputSource, @unchecked Sendable {
     struct LanguageServerMessage: UtilityAreaOutputMessage {
         let log: LogMessageParams
         var id: UUID = UUID()

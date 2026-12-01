@@ -256,7 +256,7 @@ extension SettingsData {
         }
 
         struct InvisibleCharactersConfig: Equatable, Hashable, Codable {
-            static var `default`: InvisibleCharactersConfig = {
+            static let `default`: InvisibleCharactersConfig = {
                 InvisibleCharactersConfig(
                     enabled: false,
                     showSpaces: true,

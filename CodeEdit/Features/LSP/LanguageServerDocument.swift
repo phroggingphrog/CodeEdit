@@ -22,6 +22,7 @@ struct LanguageServerDocumentObjects<DocumentType: LanguageServerDocument> {
 }
 
 /// A protocol that allows a language server to register objects on a text document.
+@MainActor
 protocol LanguageServerDocument: AnyObject {
     var content: NSTextStorage? { get }
     var languageServerURI: String? { get }

@@ -11,6 +11,7 @@ import SnapshotTesting
 import SwiftUI
 import XCTest
 
+@MainActor
 final class CodeEditUIUnitTests: XCTestCase {
 
     // MARK: Help Button

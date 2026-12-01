@@ -56,6 +56,7 @@ extension Editor {
     /// This method updates the selected tab to the current tab in the history offset.
     /// If the tab is not opened, it is opened without modifying the history list.
     /// - Warning: Do not use except in the ``historyOffset``'s `didSet`.
+    @MainActor
     func historyOffsetDidChange() {
         let file = history[historyOffset]
 

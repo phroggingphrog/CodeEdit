@@ -144,8 +144,9 @@ final class LSPService: ObservableObject {
             object: nil,
             queue: .main
         ) { notification in
+            nonisolated(unsafe) let object = notification.object
             MainActor.assumeIsolated {
-                guard let document = notification.object as? CodeFileDocument else { return }
+                guard let document = object as? CodeFileDocument else { return }
                 self.openDocument(document)
             }
         }
@@ -155,8 +156,9 @@ final class LSPService: ObservableObject {
             object: nil,
             queue: .main
         ) { notification in
+            nonisolated(unsafe) let object = notification.object
             MainActor.assumeIsolated {
-                guard let url = notification.object as? URL else { return }
+                guard let url = object as? URL else { return }
                 self.closeDocument(url)
             }
         }

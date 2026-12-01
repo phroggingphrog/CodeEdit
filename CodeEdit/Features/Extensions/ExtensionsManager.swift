@@ -13,7 +13,7 @@ import ConcurrencyPlus
 
 final class ExtensionManager: ObservableObject {
 
-    static var shared = ExtensionManager()
+    static nonisolated(unsafe) let shared = ExtensionManager()
 
     @Published var extensions: [ExtensionInfo] = []
 

@@ -45,7 +45,8 @@ struct ProjectNavigatorOutlineView: NSViewControllerRepresentable {
         Coordinator(workspace)
     }
 
-    class Coordinator: NSObject, CEWorkspaceFileManagerObserver {
+    @MainActor
+    class Coordinator: NSObject, @MainActor CEWorkspaceFileManagerObserver {
         init(_ workspace: WorkspaceDocument) {
             self.workspace = workspace
             super.init()
@@ -104,7 +105,7 @@ struct ProjectNavigatorOutlineView: NSViewControllerRepresentable {
             controller?.shouldSendSelectionUpdate = true
         }
 
-        deinit {
+        isolated deinit {
             workspace?.workspaceFileManager?.removeObserver(self)
         }
     }

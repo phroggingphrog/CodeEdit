@@ -6,7 +6,7 @@
 //
 
 /// Represents a single executable step in a package install.
-struct PackageManagerInstallStep: Identifiable {
+struct PackageManagerInstallStep: Identifiable, @unchecked Sendable {
     var id: String { name }
     let name: String
     let confirmation: InstallStepConfirmation

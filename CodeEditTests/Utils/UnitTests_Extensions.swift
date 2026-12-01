@@ -10,6 +10,7 @@ import SwiftUI
 import XCTest
 @testable import CodeEdit
 
+@MainActor
 final class CodeEditUtilsExtensionsUnitTests: XCTestCase {
 
     // MARK: - COLOR + HEX

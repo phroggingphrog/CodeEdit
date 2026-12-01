@@ -8,7 +8,7 @@
 import Foundation
 
 /// A `RegistryItem` represents an entry in the Registry that saves language servers, DAPs, linters and formatters.
-struct RegistryItem: Codable {
+struct RegistryItem: Codable, Sendable {
     let name: String
     let description: String
     let homepage: String

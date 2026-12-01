@@ -11,14 +11,14 @@ import CollectionConcurrencyKit
 import GRDB
 
 /// Discovery of available extension endpoints.
-final class ExtensionDiscovery: ObservableObject {
+final class ExtensionDiscovery: ObservableObject, @unchecked Sendable {
     /// Shared instance of this class.
-    static var shared = ExtensionDiscovery()
+    static nonisolated(unsafe) let shared = ExtensionDiscovery()
 
     /// Endpoint used by extensions.
-    static var endPointIdentifier = "codeedit.extension"
+    static let endPointIdentifier = "codeedit.extension"
 
-    private static var dbURL = URL.libraryDirectory
+    private static let dbURL = URL.libraryDirectory
         .appending(path: "Preferences/com.apple.LaunchServices/com.apple.LaunchServices.SettingsStore.sql")
 
     /// Publishes a list of extension endpoints approved by the user.
@@ -108,7 +108,7 @@ final class ExtensionDiscovery: ObservableObject {
         var timestamp: String
         var userElection: Int
 
-        static var databaseTableName: String = "Election"
+        static let databaseTableName: String = "Election"
     }
 
     private func activateDisabledExtensions() async throws {

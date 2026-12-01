@@ -13,7 +13,7 @@ import CodeEditSourceEditor
 /// # Theme
 ///
 /// The model structure of themes for the editor & terminal emulator
-struct Theme: Identifiable, Codable, Equatable, Hashable, Loopable {
+struct Theme: Identifiable, Codable, Equatable, Hashable, Loopable, Sendable {
     enum CodingKeys: String, CodingKey {
         case author, license, distributionURL, name, displayName, editor, terminal, version
         case appearance = "type"

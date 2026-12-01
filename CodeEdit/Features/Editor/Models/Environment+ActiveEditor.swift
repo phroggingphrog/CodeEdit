@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ActiveEditorEnvironmentKey: EnvironmentKey {
-    static var defaultValue = false
+    static let defaultValue = false
 }
 
 extension EnvironmentValues {

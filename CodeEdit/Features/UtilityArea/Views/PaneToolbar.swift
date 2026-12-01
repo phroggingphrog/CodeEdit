@@ -13,30 +13,6 @@ struct PaneToolbar<Content: View>: View {
     @Environment(\.paneArea)
     var paneArea: PaneArea?
 
-    private var height: CGFloat? {
-        if #available(macOS 26, *) {
-            36.0
-        } else {
-            nil
-        }
-    }
-
-    private var maxHeight: CGFloat? {
-        if #available(macOS 26, *) {
-            nil
-        } else {
-            27.0
-        }
-    }
-
-    private var padding: CGSize {
-        if #available(macOS 26, *) {
-            CGSize(width: 5.0, height: 0)
-        } else {
-            CGSize(width: 5.0, height: 8.0)
-        }
-    }
-
     var body: some View {
         HStack(alignment: .center, spacing: 5) {
             if shouldShowLeadingSection() {
@@ -54,15 +30,13 @@ struct PaneToolbar<Content: View>: View {
                 }
                 .opacity(0)
             }
-            if #available(macOS 26, *), isTrailingItem() {
+            if isTrailingItem() {
                 Spacer().frame(width: 5)
             }
         }
         .buttonStyle(.icon(size: 24))
-        .padding(.horizontal, padding.width)
-        .padding(.vertical, padding.height)
-        .frame(maxHeight: maxHeight)
-        .frame(height: height)
+        .padding(.horizontal, 5)
+        .frame(height: 36)
     }
 
     private func shouldShowLeadingSection() -> Bool {

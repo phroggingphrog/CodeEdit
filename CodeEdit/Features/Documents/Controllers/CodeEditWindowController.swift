@@ -30,7 +30,8 @@ final class CodeEditWindowController: NSWindowController, NSToolbarDelegate, Obs
     var commandPalettePanel: SearchPanel?
     var navigatorSidebarViewModel: NavigatorAreaViewModel?
 
-    internal var cancellables = [AnyCancellable]()
+    /// Cancelled only during teardown on the main thread.
+    internal nonisolated(unsafe) var cancellables = [AnyCancellable]()
 
     var splitViewController: CodeEditSplitViewController? {
         contentViewController as? CodeEditSplitViewController

@@ -6,15 +6,13 @@
 //
 
 import SwiftUI
+import AppKit
 
 public class FeedbackModel: ObservableObject {
 
-    public static let shared: FeedbackModel = .init()
+    public static nonisolated(unsafe) let shared: FeedbackModel = .init()
 
     private let keychain = CodeEditKeychain()
-
-    @Environment(\.openURL)
-    var openIssueURL
 
     @Published var isSubmitted: Bool = false
     @Published var failedToSubmit: Bool = false
@@ -158,7 +156,9 @@ public class FeedbackModel: ObservableObject {
             switch response {
             case .success(let issue):
                 if Settings[\.sourceControl].general.openFeedbackInBrowser {
-                    self.openIssueURL(issue.htmlURL ?? URL(string: "https://github.com/CodeEditApp/CodeEdit/issues")!)
+                    NSWorkspace.shared.open(
+                        issue.htmlURL ?? URL(string: "https://github.com/CodeEditApp/CodeEdit/issues")!
+                    )
                 }
                 self.isSubmitted.toggle()
                 print(issue)

@@ -12,7 +12,7 @@ import LanguageServerProtocol
 import OSLog
 
 /// A client for language servers.
-class LanguageServer<DocumentType: LanguageServerDocument> {
+class LanguageServer<DocumentType: LanguageServerDocument>: @unchecked Sendable {
     static var logger: Logger { // types with associated types cannot have constant static properties
         Logger(subsystem: Bundle.main.bundleIdentifier ?? "", category: "LanguageServer")
     }
@@ -45,6 +45,7 @@ class LanguageServer<DocumentType: LanguageServerDocument> {
     /// The PID of the running language server process.
     private(set) var pid: pid_t
 
+    @MainActor
     init(
         languageId: LanguageIdentifier,
         binary: LanguageServerBinary,
@@ -79,6 +80,7 @@ class LanguageServer<DocumentType: LanguageServerDocument> {
     ///   - binary: The binary where the language server is stored.
     ///   - workspacePath: The path of the workspace being opened.
     /// - Returns: An initialized language server.
+    @MainActor
     static func createServer(
         for languageId: LanguageIdentifier,
         with binary: LanguageServerBinary,

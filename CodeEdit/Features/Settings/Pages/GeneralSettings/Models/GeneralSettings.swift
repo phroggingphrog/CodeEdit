@@ -240,7 +240,7 @@ extension SettingsData {
             }
         }
 
-        static var `default` = FileExtensions(extensions: [
+        static let `default` = FileExtensions(extensions: [
             "c", "cc", "cpp", "h", "hpp", "m", "mm", "gif",
             "icns", "jpeg", "jpg", "png", "tiff", "swift"
         ])

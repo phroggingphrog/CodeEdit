@@ -114,7 +114,8 @@ import Combine
 /// ```
 ///
 /// - Important: Please refer to ``CodeEdit/TaskNotificationModel`` and ensure you pass the correct values.
-final class TaskNotificationHandler: ObservableObject {
+/// Notifications are posted from language-server callbacks; updates are published on the main queue.
+final class TaskNotificationHandler: ObservableObject, @unchecked Sendable {
     @Published private(set) var notifications: [TaskNotificationModel] = []
     var workspaceURL: URL?
     var cancellables: Set<AnyCancellable> = []

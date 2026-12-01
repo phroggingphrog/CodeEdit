@@ -9,7 +9,7 @@ import SwiftUI
 
 private let iconSize: CGFloat = 26
 
-struct LanguageServerRowView: View, Equatable {
+struct LanguageServerRowView: View, @MainActor Equatable {
     let package: RegistryItem
     let onCancel: (() -> Void)
     let onInstall: (() async -> Void)

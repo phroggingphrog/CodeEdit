@@ -7,6 +7,7 @@
 
 import XCTest
 
+@MainActor
 final class ActivityViewerTasksMenuTests: XCTestCase {
     // After all tests in this group
     override static func tearDown() {

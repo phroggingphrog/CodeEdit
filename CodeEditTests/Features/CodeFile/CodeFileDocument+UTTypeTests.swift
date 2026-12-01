@@ -9,6 +9,7 @@ import XCTest
 
 @testable import CodeEdit
 
+@MainActor
 final class UTTypeTests: XCTestCase {
     private var document: CodeFileDocument!
 

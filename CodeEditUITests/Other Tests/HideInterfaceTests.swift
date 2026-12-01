@@ -6,6 +6,7 @@
 //
 
 import XCTest
+@MainActor
 final class HideInterfaceUITests: XCTestCase {
 
     // MARK: – Setup

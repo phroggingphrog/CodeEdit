@@ -10,6 +10,7 @@ import SwiftUI
 import XCTest
 @testable import CodeEdit
 
+@MainActor
 final class ShellIntegrationTests: XCTestCase {
     func testBash() throws {
         var environment: [String] = []

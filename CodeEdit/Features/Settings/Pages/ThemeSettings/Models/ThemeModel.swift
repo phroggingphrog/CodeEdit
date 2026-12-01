@@ -15,8 +15,8 @@ import UniformTypeIdentifiers
 /// @StateObject
 /// private var themeModel: ThemeModel = .shared
 /// ```
-final class ThemeModel: ObservableObject {
-    static let shared: ThemeModel = .init()
+final class ThemeModel: ObservableObject, @unchecked Sendable {
+    static nonisolated(unsafe) let shared: ThemeModel = .init()
 
     @AppSettings(\.theme)
     var settings

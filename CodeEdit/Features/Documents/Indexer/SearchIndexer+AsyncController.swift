@@ -9,7 +9,7 @@ import Foundation
 
 extension SearchIndexer {
     /// Manager for SearchIndexer object that supports async calls to the index
-    class AsyncManager {
+    class AsyncManager: @unchecked Sendable {
         /// An instance of the SearchIndexer
         let index: SearchIndexer
         private let addQueue = DispatchQueue(label: "app.codeedit.CodeEdit.AddFilesToIndex", attributes: .concurrent)
@@ -19,7 +19,7 @@ extension SearchIndexer {
             self.index = index
         }
 
-        class TextFile {
+        final class TextFile: Sendable {
             let url: URL
             let text: String
 

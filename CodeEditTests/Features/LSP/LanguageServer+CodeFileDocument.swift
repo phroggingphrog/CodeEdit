@@ -17,6 +17,7 @@ import LanguageServerProtocol
 /// 
 /// For *unit* tests with the language server class, add tests to the `LanguageServer+DocumentObjects` test class as
 /// it's cleaner and makes correct use of the mock document type.
+@MainActor
 final class LanguageServerCodeFileDocumentTests: XCTestCase {
     // Test opening documents in CodeEdit triggers creating a language server,
     // further opened documents don't create new servers
@@ -127,7 +128,10 @@ final class LanguageServerCodeFileDocumentTests: XCTestCase {
         let expectation = expectation(description: description)
 
         await withTaskGroup(of: Void.self) { group in
-            group.addTask { await self.fulfillment(of: [expectation], timeout: 2) }
+            group.addTask {
+                let result = await XCTWaiter.fulfillment(of: [expectation], timeout: 2)
+                XCTAssertEqual(result, .completed, description)
+            }
             group.addTask {
                 for await events in connection.clientEventSequence
                 where events.0.map(\.method) == expectedValue.0 && events.1.map(\.method) == expectedValue.1 {
@@ -135,6 +139,8 @@ final class LanguageServerCodeFileDocumentTests: XCTestCase {
                     return
                 }
             }
+            await group.next()
+            group.cancelAll()
         }
     }
 
@@ -194,10 +200,10 @@ final class LanguageServerCodeFileDocumentTests: XCTestCase {
     // MARK: - Test Document Edit
 
     /// Assert the changed contents received by the buffered connection
-    func assertExpectedContentChanges(connection: BufferingServerConnection, changes: [String]) {
+    func assertExpectedContentChanges(connection: BufferingServerConnection, changes: [String]) async {
         var foundChangeContents: [String] = []
 
-        for notification in connection.clientNotifications {
+        for notification in await connection.clientNotifications {
             switch notification {
             case let .textDocumentDidChange(params):
                 foundChangeContents.append(contentsOf: params.contentChanges.map(\.text))
@@ -258,7 +264,7 @@ final class LanguageServerCodeFileDocumentTests: XCTestCase {
             XCTAssertEqual(textView.string, #"func testFunction() -> String { "Hello World" }"#)
 
             // Expect only one change due to throttling.
-            assertExpectedContentChanges(
+            await assertExpectedContentChanges(
                 connection: connection,
                 changes: [#"func testFunction() -> String { "Hello World" }"#]
             )
@@ -315,7 +321,7 @@ final class LanguageServerCodeFileDocumentTests: XCTestCase {
             XCTAssertEqual(textView.string, #"func testFunction() -> String { "Hello World" }"#)
 
             // Expect three content changes.
-            assertExpectedContentChanges(
+            await assertExpectedContentChanges(
                 connection: connection,
                 changes: ["Worlld", "", "World"]
             )

@@ -8,6 +8,7 @@
 import XCTest
 @testable import CodeEdit
 
+@MainActor
 final class FindTests: XCTestCase {
     private var directory: URL!
     private var files: [CEWorkspaceFile] = []
@@ -26,12 +27,9 @@ final class FindTests: XCTestCase {
             create: true
         )
         .appending(path: "CodeEdit", directoryHint: .isDirectory)
-        .appending(path: "WorkspaceClientTests", directoryHint: .isDirectory)
+        .appending(path: "WorkspaceClientTests-\(UUID().uuidString)", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: directory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-
-        mockWorkspace = try await WorkspaceDocument(for: directory, withContentsOf: directory, ofType: "")
-        searchState = await mockWorkspace.searchState
 
         // Add a few files
         let folder1 = directory.appending(path: "Folder 2")
@@ -55,12 +53,13 @@ final class FindTests: XCTestCase {
 
         files = fileURLs.map { CEWorkspaceFile(url: $0) }
 
+        mockWorkspace = try await WorkspaceDocument(for: directory, withContentsOf: directory, ofType: "")
+        searchState = await mockWorkspace.searchState
+
         let parent1 = CEWorkspaceFile(url: folder1)
         let parent2 = CEWorkspaceFile(url: folder2)
         files[1].parent = parent1
         files[2].parent = parent2
-
-        await mockWorkspace.searchState?.addProjectToIndex()
 
         // The following code also tests whether the workspace is indexed correctly
         // Wait until the index is up to date and flushed

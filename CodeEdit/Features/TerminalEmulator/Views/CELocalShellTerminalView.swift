@@ -48,7 +48,7 @@ protocol CELocalShellTerminalViewDelegate: AnyObject {
 
 // MARK: - CELocalShellTerminalView
 
-class CELocalShellTerminalView: CETerminalView, TerminalViewDelegate, LocalProcessDelegate {
+class CELocalShellTerminalView: CETerminalView, @MainActor TerminalViewDelegate, @MainActor LocalProcessDelegate {
     var process: LocalProcess!
 
     override public init(frame: CGRect) {

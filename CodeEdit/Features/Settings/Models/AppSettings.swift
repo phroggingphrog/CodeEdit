@@ -40,7 +40,7 @@ struct AppSettings<T>: DynamicProperty where T: Equatable {
 }
 
 struct SettingsDataEnvironmentKey: EnvironmentKey {
-    static var defaultValue: SettingsData = .init()
+    static let defaultValue: SettingsData = .init()
 }
 
 extension EnvironmentValues {

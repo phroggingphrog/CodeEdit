@@ -8,7 +8,7 @@
 import Foundation
 import Sparkle
 
-class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
+class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, @unchecked Sendable {
     private var updater: SPUUpdater?
     private var automaticallyChecksForUpdatesObservation: NSKeyValueObservation?
     private var lastUpdateCheckDateObservation: NSKeyValueObservation?

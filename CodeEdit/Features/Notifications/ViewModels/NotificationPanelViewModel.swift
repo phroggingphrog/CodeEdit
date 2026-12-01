@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-final class NotificationPanelViewModel: ObservableObject {
+final class NotificationPanelViewModel: ObservableObject, @unchecked Sendable {
     /// Currently displayed notifications in the panel
     @Published private(set) var activeNotifications: [CENotification] = []
 
@@ -120,7 +120,8 @@ final class NotificationPanelViewModel: ObservableObject {
             repeats: false
         ) { [weak self] _ in
             guard let self = self else { return }
-            self.timers[notification.id] = nil
+            let notificationID = notification.id
+            self.timers[notificationID] = nil
 
             // Ensure we're on the main thread and animate the change
             DispatchQueue.main.async {
@@ -130,7 +131,7 @@ final class NotificationPanelViewModel: ObservableObject {
 
                     withAnimation(.easeInOut(duration: 0.3)) {
                         var newHiddenIds = self.hiddenNotificationIds
-                        newHiddenIds.insert(notification.id)
+                        newHiddenIds.insert(notificationID)
                         self.hiddenNotificationIds = newHiddenIds
                     }
                 }
@@ -216,9 +217,11 @@ final class NotificationPanelViewModel: ObservableObject {
             activeNotifications[index] = dismissingNotification
 
             // Wait for fade animation before removing
+            nonisolated(unsafe) let notification = notification
+            let notificationID = notification.id
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
                 withAnimation(.easeOut(duration: 0.2)) {
-                    self.activeNotifications.removeAll(where: { $0.id == notification.id })
+                    self.activeNotifications.removeAll(where: { $0.id == notificationID })
                     if self.activeNotifications.isEmpty && self.isPresented {
                         self.isPresented = false
                     }

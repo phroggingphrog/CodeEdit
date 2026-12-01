@@ -14,7 +14,7 @@ import SwiftUI
 /// @StateObject
 /// private var searchSettigs: SearchSettingsModel = .shared
 /// ```
-final class SearchSettingsModel: ObservableObject {
+final class SearchSettingsModel: ObservableObject, @unchecked Sendable {
     /// Reads settings file for Search Settings and updates the values in this model
     /// correspondingly
     private init() {
@@ -22,7 +22,7 @@ final class SearchSettingsModel: ObservableObject {
         self.ignoreGlobPatterns = value
     }
 
-    static let shared: SearchSettingsModel = .init()
+    static nonisolated(unsafe) let shared: SearchSettingsModel = .init()
 
     /// Default instance of the `FileManager`
     private let filemanager = FileManager.default

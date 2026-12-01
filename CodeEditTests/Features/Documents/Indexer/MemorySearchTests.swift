@@ -8,6 +8,7 @@
 import XCTest
 @testable import CodeEdit
 
+@MainActor
 final class MemoryIndexSearchTests: XCTestCase {
     func testIndexFileSearch() {
         guard let index = SearchIndexer.Memory.create() else {

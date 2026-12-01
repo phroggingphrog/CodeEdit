@@ -10,6 +10,7 @@ import SwiftUI
 /// # UtilityAreaViewModel
 ///
 /// A model class to host and manage data for the Utility area.
+@MainActor
 class UtilityAreaViewModel: ObservableObject {
 
     @Published var selectedTab: UtilityAreaTab? = .terminal
