@@ -12,4 +12,7 @@ jobs:
       - name: Check Version Number exists
         run: exec ./.github/scripts/test_version_number.sh
       - name: Testing App
+        env:
+          # SwiftLint runs in its own job. Xcode 27 expects the plug-in to create an output directory.
+          DISABLE_SWIFTLINT: '1'
         run: exec ./.github/scripts/test_app.sh arm
