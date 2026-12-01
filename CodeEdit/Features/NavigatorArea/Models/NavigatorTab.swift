@@ -9,7 +9,7 @@ import SwiftUI
 import CodeEditKit
 import ExtensionFoundation
 
-enum NavigatorTab: WorkspacePanelTab {
+enum NavigatorTab: @MainActor WorkspacePanelTab {
     case project
     case sourceControl
     case search

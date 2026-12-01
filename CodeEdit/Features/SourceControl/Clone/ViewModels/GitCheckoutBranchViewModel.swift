@@ -7,7 +7,7 @@
 
 import Foundation
 
-class GitCheckoutBranchViewModel: ObservableObject {
+class GitCheckoutBranchViewModel: ObservableObject, @unchecked Sendable {
     @Published var selectedBranch: GitBranch?
     @Published var branches: [GitBranch] = []
 

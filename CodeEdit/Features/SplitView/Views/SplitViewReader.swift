@@ -52,6 +52,7 @@ struct SplitViewProxy {
     ///   - id: ID of the view
     ///   - enabled: true for collapse.
     func collapseView(with id: AnyHashable, _ enabled: Bool) {
-        viewController()?.collapse(for: id, enabled: enabled)
+        nonisolated(unsafe) let unsafeID = id
+        viewController()?.collapse(for: unsafeID, enabled: enabled)
     }
 }

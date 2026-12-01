@@ -8,23 +8,23 @@
 import SwiftUI
 
 struct SplitViewControllerLayoutValueKey: _ViewTraitKey {
-    static var defaultValue: () -> SplitViewController? = { nil }
+    static nonisolated(unsafe) let defaultValue: () -> SplitViewController? = { nil }
 }
 
 struct SplitViewItemCollapsedViewTraitKey: _ViewTraitKey {
-    static var defaultValue: Binding<Bool> = .constant(false)
+    static let defaultValue: Binding<Bool> = .constant(false)
 }
 
 struct SplitViewItemCanCollapseViewTraitKey: _ViewTraitKey {
-    static var defaultValue: Bool = false
+    static let defaultValue: Bool = false
 }
 
 struct SplitViewHoldingPriorityTraitKey: _ViewTraitKey {
-    static var defaultValue: NSLayoutConstraint.Priority = .defaultLow
+    static let defaultValue: NSLayoutConstraint.Priority = .defaultLow
 }
 
 struct SplitViewItemCanAnimateViewTraitKey: _ViewTraitKey {
-    static var defaultValue: Bool { true }
+    static let defaultValue: Bool = true
 }
 
 extension View {

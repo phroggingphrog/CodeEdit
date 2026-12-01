@@ -30,11 +30,13 @@ extension WorkspaceDocument.SearchState {
 
         for try await result in searchStream {
             await withTaskGroup(of: Bool.self) { taskGroup in
+                nonisolated(unsafe) let document = self
                 for file in result.results {
-                    taskGroup.addTask {
+                    let fileURL = file.url
+                    taskGroup.addTask { @Sendable in
                         do {
-                            try await self.replaceOccurrencesInFile(
-                                fileURL: file.url,
+                            try await document.replaceOccurrencesInFile(
+                                fileURL: fileURL,
                                 query: query,
                                 replacingTerm: replacingTerm
                             )

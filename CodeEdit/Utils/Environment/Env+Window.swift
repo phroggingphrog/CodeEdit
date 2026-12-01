@@ -13,7 +13,7 @@ struct WindowBox {
 
 struct NSWindowEnvironmentKey: EnvironmentKey {
     typealias Value = WindowBox
-    static var defaultValue = WindowBox(value: nil)
+    static let defaultValue = WindowBox(value: nil)
 }
 
 extension EnvironmentValues {

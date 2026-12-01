@@ -9,7 +9,7 @@ import Combine
 import Foundation
 import CollectionConcurrencyKit
 
-final class OpenQuicklyViewModel: ObservableObject {
+final class OpenQuicklyViewModel: ObservableObject, @unchecked Sendable {
     @Published var query: String = ""
     @Published var searchResults: [SearchResult] = []
 

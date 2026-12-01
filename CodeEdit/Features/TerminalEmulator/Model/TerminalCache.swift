@@ -11,7 +11,7 @@ import SwiftTerm
 /// Stores a mapping of ID -> terminal view for reusing terminal views.
 /// This allows terminal views to continue to receive data even when not in the view hierarchy.
 final class TerminalCache {
-    static let shared: TerminalCache = TerminalCache()
+    static nonisolated(unsafe) let shared: TerminalCache = TerminalCache()
 
     /// The cache of terminal views.
     private var terminals: [UUID: CELocalShellTerminalView]

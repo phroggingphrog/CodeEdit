@@ -7,7 +7,7 @@
 
 import Foundation
 
-final class HistoryInspectorModel: ObservableObject {
+final class HistoryInspectorModel: ObservableObject, @unchecked Sendable {
     private(set) var sourceControlManager: SourceControlManager?
 
     /// The base URL of the workspace

@@ -11,6 +11,7 @@ import SwiftUI
 /// This differs from the SwiftUI Focus System, as you get AppKit NSResponders, which you can call methods on.
 /// It can also be easily checked if the current first selector accepts some event.
 @propertyWrapper
+@MainActor
 struct FirstResponder: DynamicProperty {
     @StateObject var helper = HelperClass()
 
@@ -18,6 +19,7 @@ struct FirstResponder: DynamicProperty {
         helper.responder
     }
 
+    @MainActor
     class HelperClass: ObservableObject {
         @Published var responder: NSResponder? = NSApp.keyWindow?.firstResponder
 

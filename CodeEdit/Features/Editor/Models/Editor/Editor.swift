@@ -8,7 +8,7 @@
 import Foundation
 import OrderedCollections
 import DequeModule
-import AppKit
+@preconcurrency import AppKit
 import OSLog
 
 final class Editor: ObservableObject, Identifiable {
@@ -44,7 +44,10 @@ final class Editor: ObservableObject, Identifiable {
     /// See the ``historyOffsetDidChange()`` method for more details.
     @Published var historyOffset: Int = 0 {
         didSet {
-            historyOffsetDidChange()
+            nonisolated(unsafe) let editor = self
+            MainActor.assumeIsolated {
+                editor.historyOffsetDidChange()
+            }
         }
     }
 
@@ -142,6 +145,7 @@ final class Editor: ObservableObject, Identifiable {
     ///   - fromHistory: If `true`, does not clear tabs ahead of the ``historyOffset``
     ///                  Used when opening tabs from the history queue where tabs ahead of the ``historyOffset`` should
     ///                  not be removed.
+    @MainActor
     func closeTab(file: CEWorkspaceFile, fromHistory: Bool = false) {
         guard canCloseTab(file: file) else { return }
 
@@ -168,6 +172,7 @@ final class Editor: ObservableObject, Identifiable {
     }
 
     /// Closes the currently opened tab in the tab group.
+    @MainActor
     func closeSelectedTab() {
         guard let file = selectedTab?.file else {
             return
@@ -279,11 +284,12 @@ final class Editor: ObservableObject, Identifiable {
     /// Check if tab can be closed
     ///
     /// If document edited it will show dialog where user can save document before closing or cancel.
+    @MainActor
     private func canCloseTab(file: CEWorkspaceFile) -> Bool {
         guard let codeFile = file.fileDocument else { return true }
 
         if codeFile.isDocumentEdited {
-            let shouldClose = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
+            nonisolated(unsafe) let shouldClose = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
             shouldClose.initialize(to: true)
             defer {
                 _ = shouldClose.move()

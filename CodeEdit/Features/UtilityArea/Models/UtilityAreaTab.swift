@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-enum UtilityAreaTab: WorkspacePanelTab, CaseIterable {
+enum UtilityAreaTab: @MainActor WorkspacePanelTab, CaseIterable {
     var id: Self { self }
 
     case terminal

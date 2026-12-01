@@ -7,8 +7,8 @@
 
 import Foundation
 import LanguageServerProtocol
-import CodeEditSourceEditor
-import CodeEditTextView
+@preconcurrency import CodeEditSourceEditor
+@preconcurrency import CodeEditTextView
 import CodeEditLanguages
 
 /// Provides semantic token information from a language server for a source editor view.
@@ -24,7 +24,7 @@ import CodeEditLanguages
 final class SemanticTokenHighlightProvider<
     Storage: GenericSemanticTokenStorage,
     DocumentType: LanguageServerDocument
->: HighlightProviding {
+>: HighlightProviding, @unchecked Sendable {
     enum HighlightError: Error {
         case lspRangeFailure
     }
@@ -135,8 +135,9 @@ final class SemanticTokenHighlightProvider<
     private func applyDeltaResponse(_ data: SemanticTokensDelta, callback: EditCallback?, textView: TextView?) async {
         let lspRanges = storage.applyDelta(data)
         lastEditCallback = nil // Don't use this callback again.
+        nonisolated(unsafe) let unsafeTextView = textView
         await MainActor.run {
-            let ranges = lspRanges.compactMap { textView?.nsRangeFrom($0) }
+            let ranges = lspRanges.compactMap { unsafeTextView?.nsRangeFrom($0) }
             callback?(.success(IndexSet(ranges: ranges)))
         }
     }

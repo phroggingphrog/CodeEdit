@@ -12,7 +12,7 @@ import LanguageServerProtocol
 import OSLog
 
 /// A client for language servers.
-class LanguageServer<DocumentType: LanguageServerDocument> {
+class LanguageServer<DocumentType: LanguageServerDocument>: @unchecked Sendable {
     static var logger: Logger { // types with associated types cannot have constant static properties
         Logger(subsystem: Bundle.main.bundleIdentifier ?? "", category: "LanguageServer")
     }

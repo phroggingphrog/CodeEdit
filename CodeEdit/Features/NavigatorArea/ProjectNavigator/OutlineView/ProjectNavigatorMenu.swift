@@ -9,6 +9,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// A subclass of `NSMenu` implementing the contextual menu for the project navigator
+@MainActor
 final class ProjectNavigatorMenu: NSMenu {
 
     /// The item to show the contextual menu for
@@ -206,8 +207,11 @@ final class ProjectNavigatorMenu: NSMenu {
 
     /// Updates the menu for the selected item and hides it if no item is provided.
     override func update() {
-        removeAllItems()
-        setupMenu()
+        nonisolated(unsafe) let menu = self
+        MainActor.assumeIsolated {
+            menu.removeAllItems()
+            menu.setupMenu()
+        }
     }
 }
 

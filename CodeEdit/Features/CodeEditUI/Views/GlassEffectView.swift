@@ -15,23 +15,14 @@ struct GlassEffectView: NSViewRepresentable {
         self.tintColor = tintColor
     }
 
-    func makeNSView(context: Context) -> NSView {
-#if compiler(>=6.2)
-        if #available(macOS 26, *) {
-            let view = NSGlassEffectView()
-            view.cornerRadius = 0
-            view.tintColor = tintColor
-            return view
-        }
-#endif
-        return NSView()
+    func makeNSView(context: Context) -> NSGlassEffectView {
+        let view = NSGlassEffectView()
+        view.cornerRadius = 0
+        view.tintColor = tintColor
+        return view
     }
 
-    func updateNSView(_ nsView: NSView, context: Context) {
-#if compiler(>=6.2)
-        if #available(macOS 26, *), let view = nsView as? NSGlassEffectView {
-            view.tintColor = tintColor
-        }
-#endif
+    func updateNSView(_ nsView: NSGlassEffectView, context: Context) {
+        nsView.tintColor = tintColor
     }
 }

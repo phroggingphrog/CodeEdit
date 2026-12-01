@@ -8,7 +8,8 @@
 import Foundation
 
 /// Indexer using SKIndex
-public class SearchIndexer {
+/// Index mutations are serialized through `modifyIndexQueue`; reads are immutable snapshots.
+public class SearchIndexer: @unchecked Sendable {
     let modifyIndexQueue = DispatchQueue(label: "app.codeedit.CodeEdit.ModifySearchIndex")
 
     var index: SKIndex?

@@ -5,8 +5,8 @@
 //  Created by Rehatbir Singh on 12/03/2022.
 //
 
-import AppKit
-import Foundation
+@preconcurrency import AppKit
+@preconcurrency import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 import CodeEditSourceEditor
@@ -339,7 +339,7 @@ final class CodeFileDocument: NSDocument, ObservableObject {
 
 // MARK: LanguageServerDocument
 
-extension CodeFileDocument: LanguageServerDocument {
+extension CodeFileDocument: @preconcurrency LanguageServerDocument {
     /// A stable string to use when identifying documents with language servers.
     /// Needs to be a valid URI, so always returns with the `file://` prefix to indicate it's a file URI.
     var languageServerURI: String? {

@@ -9,7 +9,7 @@ import SwiftUI
 import CodeEditKit
 import ExtensionFoundation
 
-enum InspectorTab: WorkspacePanelTab {
+enum InspectorTab: @MainActor WorkspacePanelTab {
     case file
     case gitHistory
     case internalDevelopment

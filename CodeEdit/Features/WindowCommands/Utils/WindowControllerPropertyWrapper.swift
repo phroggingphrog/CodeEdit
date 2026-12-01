@@ -26,6 +26,7 @@ import Combine
 /// }
 /// ```
 @propertyWrapper
+@MainActor
 struct UpdatingWindowController: DynamicProperty {
     @StateObject var box = WindowControllerBox()
 
@@ -33,6 +34,7 @@ struct UpdatingWindowController: DynamicProperty {
         box.controller
     }
 
+    @MainActor
     class WindowControllerBox: ObservableObject {
         public private(set) weak var controller: CodeEditWindowController?
 

@@ -11,7 +11,8 @@ import OSLog
 
 /// This class is used to perform git functions such as fetch, pull, add/remove of changes, commit, push, etc.
 /// It also stores remotes, branches, current changes, stashes, and commits
-final class SourceControlManager: ObservableObject {
+/// Git operations run off the main actor; published state is delivered through `ObservableObject`.
+final class SourceControlManager: ObservableObject, @unchecked Sendable {
     let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "", category: "SourceControlManager")
 
     let gitClient: GitClient

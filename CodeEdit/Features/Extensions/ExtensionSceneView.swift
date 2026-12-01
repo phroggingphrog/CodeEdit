@@ -6,8 +6,8 @@
 //
 
 import SwiftUI
-import CodeEditKit
-import ExtensionKit
+@preconcurrency import CodeEditKit
+@preconcurrency import ExtensionKit
 import ExtensionFoundation
 
 struct ExtensionSceneView: NSViewControllerRepresentable {
@@ -45,7 +45,7 @@ struct ExtensionSceneView: NSViewControllerRepresentable {
         }
     }
 
-    class Coordinator: NSObject, EXHostViewControllerDelegate, EnvironmentPublisherObjc {
+    class Coordinator: NSObject, EXHostViewControllerDelegate, EnvironmentPublisherObjc, @unchecked Sendable {
         var isOnline: Bool = false
         var toPublish: Data?
         var openWindow: (String) -> Void
@@ -72,15 +72,10 @@ struct ExtensionSceneView: NSViewControllerRepresentable {
                 return
             }
 
-            Task {
-                do {
-                    try await connection!.withService { (service: EnvironmentPublisherObjc) in
-                        service.publishEnvironment(data: newEnvironmentData)
-                    }
-                } catch {
-                    print(error)
-                }
-            }
+            let proxy = connection?
+                .remoteObjectProxyWithErrorHandler { error in print(error) }
+                as? EnvironmentPublisherObjc
+            proxy?.publishEnvironment(data: newEnvironmentData)
         }
 
         func hostViewControllerWillDeactivate(_ viewController: EXHostViewController, error: Error?) {
@@ -97,11 +92,10 @@ struct ExtensionSceneView: NSViewControllerRepresentable {
                 connection?.remoteObjectInterface = .init(with: EnvironmentPublisherObjc.self)
                 connection?.resume()
                 if let toPublish {
-                    Task {
-                        try? await connection?.withService { (service: EnvironmentPublisherObjc) in
-                            service.publishEnvironment(data: toPublish)
-                        }
-                    }
+                    let proxy = connection?
+                        .remoteObjectProxyWithErrorHandler { error in print(error) }
+                        as? EnvironmentPublisherObjc
+                    proxy?.publishEnvironment(data: toPublish)
                 }
             } catch {
                 print("Unable to create connection: \(String(describing: error))")

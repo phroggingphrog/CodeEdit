@@ -6,8 +6,8 @@
 //
 
 import SwiftUI
-import WelcomeWindow
-import AboutWindow
+@preconcurrency import WelcomeWindow
+@preconcurrency import AboutWindow
 
 @main
 struct CodeEditApp: App {
@@ -37,8 +37,9 @@ struct CodeEditApp: App {
                     OpenFileOrFolderButton(dismissWindow: dismissWindow)
                 },
                 onDrop: { url, dismissWindow in
+                    nonisolated(unsafe) let dismiss = dismissWindow
                     Task {
-                        await CodeEditDocumentController.shared.openDocument(at: url, onCompletion: { dismissWindow() })
+                        await CodeEditDocumentController.shared.openDocument(at: url, onCompletion: { dismiss() })
                     }
                 }
             )

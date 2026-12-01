@@ -16,7 +16,7 @@ final class KeybindingManager {
     }
 
     /// Static method to access singleton
-    static let shared: KeybindingManager = .init()
+    static nonisolated(unsafe) let shared: KeybindingManager = .init()
 
     // We need this fallback shortcut because optional shortcuts available only from 12.3, while we have target of 12.0x
     var fallbackShortcut = KeyboardShortcutWrapper(

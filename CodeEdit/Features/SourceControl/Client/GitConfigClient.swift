@@ -10,7 +10,7 @@ import Foundation
 /// A client for managing Git configuration settings.
 /// Provides methods to read and write Git configuration values at both
 /// project and global levels.
-class GitConfigClient {
+class GitConfigClient: @unchecked Sendable {
     private let projectURL: URL?
     private let shellClient: ShellClient
 

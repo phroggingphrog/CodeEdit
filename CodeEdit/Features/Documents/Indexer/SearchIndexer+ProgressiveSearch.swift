@@ -34,7 +34,7 @@ extension SearchIndexer {
     /// A search starts on creation and can be cancelled at any time.
     public class ProgressiveSearch {
         /// A class representing the results of a search request.
-        public class Results {
+        public class Results: @unchecked Sendable {
             /// Create a search result
             ///
             /// - Parameters:

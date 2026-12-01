@@ -14,9 +14,9 @@ import UserNotifications
 /// - Managing notification persistence
 /// - Tracking notification read status
 /// - Broadcasting notifications to workspaces
-final class NotificationManager: NSObject, ObservableObject {
+final class NotificationManager: NSObject, ObservableObject, @unchecked Sendable {
     /// Shared instance for accessing the notification manager
-    static let shared = NotificationManager()
+    static nonisolated(unsafe) let shared = NotificationManager()
 
     /// Collection of all notifications, both read and unread
     @Published private(set) var notifications: [CENotification] = []
@@ -178,6 +178,7 @@ final class NotificationManager: NSObject, ObservableObject {
 
     /// Posts a notification to workspaces and system
     private func postNotification(_ notification: CENotification) {
+        nonisolated(unsafe) let notification = notification
         DispatchQueue.main.async { [weak self] in
             self?.notifications.append(notification)
 

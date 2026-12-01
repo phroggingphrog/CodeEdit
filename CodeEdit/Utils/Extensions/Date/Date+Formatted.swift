@@ -37,7 +37,7 @@ extension Date {
         return formatter.string(from: self)
     }
 
-    static var logFormatter: DateFormatter = {
+    static let logFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss.SSSS"
         return formatter

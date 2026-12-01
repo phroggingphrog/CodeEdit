@@ -41,7 +41,7 @@ final class RegistryManager: ObservableObject {
     /// Reference to cached registry data. Will be removed from memory after a certain amount of time.
     private var cachedRegistry: CachedRegistry?
     /// Timer to clear expired cache
-    private var cleanupTimer: Timer?
+    private nonisolated(unsafe) var cleanupTimer: Timer?
     /// Public access to registry items with cache management
     @Published public private(set) var registryItems: [RegistryItem] = []
 

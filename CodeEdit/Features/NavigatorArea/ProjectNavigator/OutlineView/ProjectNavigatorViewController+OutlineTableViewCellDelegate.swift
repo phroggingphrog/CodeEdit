@@ -10,7 +10,7 @@ import AppKit
 
 // MARK: - OutlineTableViewCellDelegate
 
-extension ProjectNavigatorViewController: OutlineTableViewCellDelegate {
+extension ProjectNavigatorViewController: @MainActor OutlineTableViewCellDelegate {
     func moveFile(file: CEWorkspaceFile, to destination: URL) {
         do {
             guard let newFile = try workspace?.workspaceFileManager?.move(file: file, to: destination),

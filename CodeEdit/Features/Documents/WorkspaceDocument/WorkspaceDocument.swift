@@ -12,7 +12,7 @@ import Foundation
 import LanguageServerProtocol
 
 @objc(WorkspaceDocument)
-final class WorkspaceDocument: NSDocument, ObservableObject, NSToolbarDelegate {
+final class WorkspaceDocument: NSDocument, ObservableObject, NSToolbarDelegate, @unchecked Sendable {
     @Published var sortFoldersOnTop: Bool = true
     /// A string used to filter the displayed files and folders in the project navigator area based on user input.
     @Published var navigatorFilter: String = ""
@@ -48,7 +48,7 @@ final class WorkspaceDocument: NSDocument, ObservableObject, NSToolbarDelegate {
     var undoRegistration: UndoManagerRegistration = UndoManagerRegistration()
 
     var notificationPanel = NotificationPanelViewModel()
-    private var cancellables = Set<AnyCancellable>()
+    private nonisolated(unsafe) var cancellables = Set<AnyCancellable>()
 
     override init() {
         super.init()

@@ -8,7 +8,7 @@
 import Foundation
 import AppKit
 
-class GitCloneViewModel: ObservableObject {
+class GitCloneViewModel: ObservableObject, @unchecked Sendable {
     @Published var repoUrlStr = ""
     @Published var isCloning: Bool = false
     @Published var cloningProgress: GitClient.CloneProgress = .init(progress: 0, state: .initialState)
@@ -110,11 +110,12 @@ class GitCloneViewModel: ObservableObject {
 
         gitClient = GitClient(directoryURL: localPath, shellClient: .live())
 
+        nonisolated(unsafe) let completion = completionHandler
         self.cloningTask = Task(priority: .background) {
             await processCloning(
                 remoteUrl: remoteUrl,
                 localPath: localPath,
-                completionHandler: completionHandler
+                completionHandler: completion
             )
         }
     }

@@ -10,9 +10,11 @@ import Foundation
 /// A service container that manages the registration and resolution of services.
 enum ServiceContainer {
     /// A dictionary storing the closures for creating service instances.
-    private static var factories: [ObjectIdentifier: () -> Any] = [:]
+    /// All reads and writes are serialized through `queue`.
+    private static nonisolated(unsafe) var factories: [ObjectIdentifier: () -> Any] = [:]
     /// A dictionary storing the cached service instances.
-    private static var cache: [ObjectIdentifier: Any] = [:]
+    /// All reads and writes are serialized through `queue`.
+    private static nonisolated(unsafe) var cache: [ObjectIdentifier: Any] = [:]
     /// A dispatch queue used for synchronizing access to the factories and cache.
     private static let queue = DispatchQueue(label: "ServiceContainerQueue")
 

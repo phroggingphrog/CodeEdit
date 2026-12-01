@@ -13,8 +13,9 @@ extension LanguageServer {
     /// - Parameter document: The code document to open.
     /// - Throws: Throws errors produced by the language server connection.
     func openDocument(_ document: DocumentType) async throws {
+        nonisolated(unsafe) let unsafeDocument = document
         do {
-            guard resolveOpenCloseSupport(), let content = await getIsolatedDocumentContent(document) else {
+            guard resolveOpenCloseSupport(), let content = await getIsolatedDocumentContent(unsafeDocument) else {
                 return
             }
             logger.debug("Opening Document \(content.uri, privacy: .private)")
@@ -29,7 +30,7 @@ extension LanguageServer {
             )
             try await lspInstance.textDocumentDidOpen(DidOpenTextDocumentParams(textDocument: textDocument))
 
-            await updateIsolatedDocument(document)
+            await updateIsolatedDocument(unsafeDocument)
         } catch {
             logger.warning("addDocument: Error \(error)")
             throw error
@@ -45,7 +46,8 @@ extension LanguageServer {
             logger.debug("Closing document \(uri, privacy: .private)")
 
             openFiles.removeDocument(for: uri)
-            await clearIsolatedDocument(document)
+            nonisolated(unsafe) let unsafeDocument = document
+            await clearIsolatedDocument(unsafeDocument)
 
             let params = DidCloseTextDocumentParams(textDocument: TextDocumentIdentifier(uri: uri))
             try await lspInstance.textDocumentDidClose(params)
@@ -82,10 +84,11 @@ extension LanguageServer {
         do {
             logger.debug("Document updated, \(uri, privacy: .private)")
             guard let document = openFiles.document(for: uri) else { return }
+            nonisolated(unsafe) let unsafeDocument = document
 
             switch resolveDocumentSyncKind() {
             case .full:
-                guard let content = await getIsolatedDocumentContent(document) else {
+                guard let content = await getIsolatedDocumentContent(unsafeDocument) else {
                     logger.error("Failed to get isolated document content")
                     return
                 }

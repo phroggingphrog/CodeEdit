@@ -8,7 +8,7 @@
 import Foundation
 
 class InternalDevelopmentOutputSource: UtilityAreaOutputSource {
-    static let shared = InternalDevelopmentOutputSource()
+    static nonisolated(unsafe) let shared = InternalDevelopmentOutputSource()
 
     struct Message: UtilityAreaOutputMessage {
         var id: UUID = UUID()

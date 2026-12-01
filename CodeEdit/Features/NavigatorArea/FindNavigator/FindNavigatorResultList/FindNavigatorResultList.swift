@@ -42,6 +42,7 @@ struct FindNavigatorResultList: NSViewControllerRepresentable {
         )
     }
 
+    @MainActor
     class Coordinator: NSObject {
         init(state: WorkspaceDocument.SearchState?, controller: FindNavigatorListViewController?) {
             self.controller = controller
@@ -53,7 +54,7 @@ struct FindNavigatorResultList: NSViewControllerRepresentable {
                 })
         }
 
-        var listener: AnyCancellable?
+        nonisolated(unsafe) var listener: AnyCancellable?
         var controller: FindNavigatorListViewController?
 
         deinit {

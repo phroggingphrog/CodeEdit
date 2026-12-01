@@ -84,19 +84,14 @@ struct PopoverPresenter<ContentView: View>: NSViewRepresentable {
                 object: window,
                 queue: .main
             ) { [weak self] _ in
-                guard let self = self else { return }
-                /// The parent window is no longer focused, close the popover
-                DispatchQueue.main.async {
-                    self.isPresented = false
-                    self.popover?.close()
-                }
+                /// The observer queue is the main queue.
+                self?.isPresented = false
+                self?.popover?.close()
             }
         }
 
         func popoverWillClose(_ notification: Notification) {
-            DispatchQueue.main.async {
-                self.isPresented = false
-            }
+            isPresented = false
         }
 
         func popoverDidClose(_ notification: Notification) {

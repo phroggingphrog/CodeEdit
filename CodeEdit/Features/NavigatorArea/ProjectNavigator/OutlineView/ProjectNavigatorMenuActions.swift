@@ -8,6 +8,7 @@
 import AppKit
 import SwiftUI
 
+@MainActor
 extension ProjectNavigatorMenu {
     /// - Returns: the currently selected `CEWorkspaceFile` items in the outline view.
     func selectedItems() -> Set<CEWorkspaceFile> {
@@ -92,7 +93,8 @@ extension ProjectNavigatorMenu {
                 workspace?.editorManager?.openTab(item: newFile)
             }
         } catch {
-            let alert = NSAlert(error: error)
+            let alert = NSAlert()
+            alert.messageText = error.localizedDescription
             alert.addButton(withTitle: "Dismiss")
             alert.runModal()
         }
@@ -133,7 +135,8 @@ extension ProjectNavigatorMenu {
                 renameFile()
             }
         } catch {
-            let alert = NSAlert(error: error)
+            let alert = NSAlert()
+            alert.messageText = error.localizedDescription
             alert.addButton(withTitle: "Dismiss")
             alert.runModal()
         }
@@ -149,7 +152,8 @@ extension ProjectNavigatorMenu {
                 workspace?.listenerModel.highlightedFileItem = newFolder
             }
         } catch {
-            let alert = NSAlert(error: error)
+            let alert = NSAlert()
+            alert.messageText = error.localizedDescription
             alert.addButton(withTitle: "Dismiss")
             alert.runModal()
         }
@@ -176,7 +180,8 @@ extension ProjectNavigatorMenu {
                 try workspaceFileManager.move(file: selectedItem, to: newFolderURL.appending(path: selectedItem.name))
             }
         } catch {
-            let alert = NSAlert(error: error)
+            let alert = NSAlert()
+            alert.messageText = error.localizedDescription
             alert.addButton(withTitle: "Dismiss")
             alert.runModal()
         }
@@ -200,7 +205,8 @@ extension ProjectNavigatorMenu {
             }
             reloadData()
         } catch {
-            let alert = NSAlert(error: error)
+            let alert = NSAlert()
+            alert.messageText = error.localizedDescription
             alert.addButton(withTitle: "Dismiss")
             alert.runModal()
         }
@@ -227,7 +233,8 @@ extension ProjectNavigatorMenu {
 
             reloadData()
         } catch {
-            let alert = NSAlert(error: error)
+            let alert = NSAlert()
+            alert.messageText = error.localizedDescription
             alert.addButton(withTitle: "Dismiss")
             alert.runModal()
         }
@@ -242,7 +249,8 @@ extension ProjectNavigatorMenu {
             }
             reloadData()
         } catch {
-            let alert = NSAlert(error: error)
+            let alert = NSAlert()
+            alert.messageText = error.localizedDescription
             alert.addButton(withTitle: "Dismiss")
             alert.runModal()
         }

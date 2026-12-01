@@ -20,15 +20,17 @@ class SplitViewItem: ObservableObject {
     var observers: [NSKeyValueObservation] = []
 
     init(child: _VariadicView.Children.Element) {
-        self.id = child.id
-        self.item = NSSplitViewItem(viewController: NSHostingController(rootView: child))
-        self.collapsed = child[SplitViewItemCollapsedViewTraitKey.self]
-        self.item.canCollapse = child[SplitViewItemCanCollapseViewTraitKey.self]
+        nonisolated(unsafe) let unsafeChild = child
+        self.id = unsafeChild.id
+        self.item = NSSplitViewItem(viewController: NSHostingController(rootView: unsafeChild))
+        self.collapsed = unsafeChild[SplitViewItemCollapsedViewTraitKey.self]
+        self.item.canCollapse = unsafeChild[SplitViewItemCanCollapseViewTraitKey.self]
         self.item.isCollapsed = self.collapsed.wrappedValue
-        self.item.holdingPriority = child[SplitViewHoldingPriorityTraitKey.self]
+        self.item.holdingPriority = unsafeChild[SplitViewHoldingPriorityTraitKey.self]
         // Skip the initial observation via a dispatch to avoid a "updating during view update" error
+        nonisolated(unsafe) let unsafeSelf = self
         DispatchQueue.main.async {
-            self.observers = self.createObservers()
+            unsafeSelf.observers = unsafeSelf.createObservers()
         }
     }
 
@@ -44,18 +46,21 @@ class SplitViewItem: ObservableObject {
     /// This will fetch updated binding values and update them if needed.
     /// - Parameter child: the view corresponding to the SplitViewItem.
     func update(child: _VariadicView.Children.Element) {
-        self.item.canCollapse = child[SplitViewItemCanCollapseViewTraitKey.self]
+        let canCollapse = child[SplitViewItemCanCollapseViewTraitKey.self]
         let canAnimate = child[SplitViewItemCanAnimateViewTraitKey.self]
+        let collapsed = child[SplitViewItemCollapsedViewTraitKey.self].wrappedValue
+        let holdingPriority = child[SplitViewHoldingPriorityTraitKey.self]
+        self.item.canCollapse = canCollapse
+        nonisolated(unsafe) let unsafeSelf = self
         DispatchQueue.main.async {
-            self.observers = []
-            let collapsed = child[SplitViewItemCollapsedViewTraitKey.self].wrappedValue
+            unsafeSelf.observers = []
             if canAnimate {
-                self.item.animator().isCollapsed = collapsed
+                unsafeSelf.item.animator().isCollapsed = collapsed
             } else {
-                self.item.isCollapsed = collapsed
+                unsafeSelf.item.isCollapsed = collapsed
             }
-            self.item.holdingPriority = child[SplitViewHoldingPriorityTraitKey.self]
-            self.observers = self.createObservers()
+            unsafeSelf.item.holdingPriority = holdingPriority
+            unsafeSelf.observers = unsafeSelf.createObservers()
         }
     }
 }

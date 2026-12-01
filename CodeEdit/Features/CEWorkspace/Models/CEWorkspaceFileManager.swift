@@ -38,7 +38,8 @@ protocol CEWorkspaceFileManagerObserver: AnyObject {
 /// files under the ``CEWorkspaceFileManager/folderUrl`` url. Those can be passed on to listeners that conform to the
 /// ``CEWorkspaceFileManagerObserver`` protocol. Use the ``CEWorkspaceFileManager/addObserver(_:)``
 /// and ``CEWorkspaceFileManager/removeObserver(_:)`` to add or remove observers. Observers are kept as weak references.
-final class CEWorkspaceFileManager {
+/// File system events are delivered on the stream's serial queue; callers coordinate access through that stream.
+final class CEWorkspaceFileManager: @unchecked Sendable {
     let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "", category: "CEWorkspaceFileManager")
     private(set) var fileManager: FileManager
     private(set) var ignoredFilesAndFolders: Set<String>

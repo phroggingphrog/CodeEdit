@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SplitEditorEnvironmentKey: EnvironmentKey {
-    static var defaultValue: (Edge, Editor) -> Void = { _, _ in }
+    static nonisolated(unsafe) let defaultValue: (Edge, Editor) -> Void = { _, _ in }
 }
 
 extension EnvironmentValues {
