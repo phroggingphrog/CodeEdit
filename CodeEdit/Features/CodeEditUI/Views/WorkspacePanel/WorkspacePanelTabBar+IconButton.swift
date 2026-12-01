@@ -25,7 +25,6 @@ extension WorkspacePanelTabBar {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(capsuleButtonStyle)
-            .focusable(false)
             .accessibilityIdentifier("WorkspacePanelTab-\(tab.title)")
             .accessibilityLabel(tab.title)
             .accessibilityAddTraits(tab == selection ? [.isSelected] : [])
