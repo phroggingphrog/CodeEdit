@@ -47,6 +47,8 @@ struct StatusBarView: View {
                 }
                 .buttonStyle(.icon)
                 .help(tab.title)
+                .accessibilityLabel(tab.title)
+                .accessibilityAddTraits(utilityAreaViewModel.selectedTab == tab ? [.isSelected] : [])
             }
 //            StatusBarBreakpointButton()
 //            StatusBarDivider()
@@ -58,7 +60,7 @@ struct StatusBarView: View {
         }
         .padding(.horizontal, 10)
         .padding(.trailing, 8)
-        .cursor(.resizeUpDown)
+        .pointerStyle(.rowResize)
         .frame(height: Self.height - 1.0)
         .background(.bar)
         .padding(.top, 1)

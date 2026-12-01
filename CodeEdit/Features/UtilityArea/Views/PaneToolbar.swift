@@ -7,7 +7,11 @@
 
 import SwiftUI
 
+/// Bottom accessory toolbar for a utility pane. Items without an explicit style get the system
+/// accessory-bar button treatment so hover, press and keyboard focus match the rest of the chrome.
 struct PaneToolbar<Content: View>: View {
+    static var height: CGFloat { 36 }
+
     @ViewBuilder var content: Content
     @EnvironmentObject var model: UtilityAreaTabViewModel
     @Environment(\.paneArea)
@@ -34,9 +38,11 @@ struct PaneToolbar<Content: View>: View {
                 Spacer().frame(width: 5)
             }
         }
-        .buttonStyle(.icon(size: 24))
+        .buttonStyle(.accessoryBarAction)
+        .controlSize(.small)
         .padding(.horizontal, 5)
-        .frame(height: 36)
+        .frame(height: Self.height)
+        .accessibilityElement(children: .contain)
     }
 
     private func shouldShowLeadingSection() -> Bool {

@@ -60,10 +60,12 @@ struct ToolbarBranchPicker: View {
                             .foregroundColor(controlActive == .inactive ? inactiveColor : .gray)
                             .frame(height: 11)
                     })
-                    .menuIndicator(isHovering ? .visible : .hidden)
+                    .menuStyle(.button)
                     .buttonStyle(.borderless)
+                    .menuIndicator(isHovering ? .visible : .hidden)
                     .padding(.leading, -3)
                     .padding(.bottom, 2)
+                    .help("Switch Branch")
                 }
             }
         }
@@ -89,9 +91,8 @@ struct ToolbarBranchPicker: View {
                 await self.sourceControlManager?.refreshBranches()
             }
         }
-        .if(.tahoe) {
-            $0.padding(.leading, 10).frame(minWidth: 140)
-        }
+        .padding(.leading, 10)
+        .frame(minWidth: 140)
     }
 
     private var inactiveColor: Color {

@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SwiftUIIntrospect
 
 struct SettingsForm<Content: View>: View {
     @Environment(\.colorScheme)
@@ -19,38 +18,18 @@ struct SettingsForm<Content: View>: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    EmptyView()
-                } footer: {
-                    Rectangle()
-                        .frame(height: 0)
-                        .background(
-                            GeometryReader {
-                                Color.clear.preference(
-                                    key: ViewOffsetKey.self,
-                                    value: -$0.frame(in: .named("scroll")).origin.y
-                                )
-                            }
-                        )
-                        .onPreferenceChange(ViewOffsetKey.self) {
-                            if $0 <= -20.0 && !model.scrolledToTop {
-                                withAnimation {
-                                    model.scrolledToTop = true
-                                }
-                            } else if $0 > -20.0 && model.scrolledToTop {
-                                withAnimation {
-                                    model.scrolledToTop = false
-                                }
-                            }
-                        }
-                }
                 content
             }
-            .introspect(.scrollView, on: .macOS(.v10_15, .v11, .v12, .v13, .v14, .v15, .v26, .v27)) {
-                $0.scrollerInsets.top = 50
-            }
             .formStyle(.grouped)
-            .coordinateSpace(name: "scroll")
+            .contentMargins(.top, 50, for: .scrollIndicators)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top >= 20.0
+            } action: { _, isScrolledDown in
+                guard model.scrolledToTop != isScrolledDown else { return }
+                withAnimation {
+                    model.scrolledToTop = isScrolledDown
+                }
+            }
         }
         .safeAreaInset(edge: .top, spacing: -50) {
             EffectView(.menu)

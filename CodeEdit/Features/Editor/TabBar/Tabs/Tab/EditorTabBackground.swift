@@ -28,12 +28,8 @@ struct EditorTabBackground: View {
     var body: some View {
         ZStack {
             if isActive {
-                // Content background (visible if active)
-                if #available(macOS 26, *) {
-                    GlassEffectView()
-                } else {
-                    EffectView(.contentBackground)
-                }
+                // Content background (visible if active). The tab clips this to a capsule.
+                GlassEffectView()
 
                 // Accent color (visible if active)
                 Color(.controlAccentColor)
