@@ -42,6 +42,7 @@ class LSPContentCoordinator<DocumentType: LanguageServerDocument>: TextViewCoord
         setUpUpdatesTask()
     }
 
+    @MainActor
     func setUp(server: LanguageServer<DocumentType>, document: DocumentType) {
         languageServer = server
         documentURI = document.languageServerURI

@@ -30,6 +30,7 @@ struct CodeFileDocumentTests {
         }
     }
 
+    @MainActor
     @Test
     func testLoadUTF8Encoding() throws {
         try withFile { fileURL in
@@ -44,6 +45,7 @@ struct CodeFileDocumentTests {
         }
     }
 
+    @MainActor
     @Test
     func testWriteUTF8Encoding() throws {
         try withFile { fileURL in
@@ -69,6 +71,7 @@ struct CodeFileDocumentTests {
         }
     }
 
+    @MainActor
     @Test
     func ignoresExternalUpdatesWithOutstandingChanges() throws {
         try withCodeFile { codeFile in
@@ -87,6 +90,7 @@ struct CodeFileDocumentTests {
         }
     }
 
+    @MainActor
     @Test
     func loadsExternalUpdatesWithNoOutstandingChanges() throws {
         try withCodeFile { codeFile in

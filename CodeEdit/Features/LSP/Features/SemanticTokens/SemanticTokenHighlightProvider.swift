@@ -56,6 +56,7 @@ final class SemanticTokenHighlightProvider<
         self.storage = Storage()
     }
 
+    @MainActor
     func setUp(server: LanguageServer<DocumentType>, document: DocumentType) {
         languageServer = server
         documentURI = document.languageServerURI

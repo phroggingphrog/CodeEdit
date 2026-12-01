@@ -5,6 +5,7 @@
 //  Created by Khan Winter on 7/15/25.
 //
 
+@MainActor
 func waitForExpectation(
     isolation: isolated (any Actor)? = #isolation,
     timeout: ContinuousClock.Duration = .seconds(2.0),

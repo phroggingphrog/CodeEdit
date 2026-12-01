@@ -45,6 +45,7 @@ class LanguageServer<DocumentType: LanguageServerDocument>: @unchecked Sendable 
     /// The PID of the running language server process.
     private(set) var pid: pid_t
 
+    @MainActor
     init(
         languageId: LanguageIdentifier,
         binary: LanguageServerBinary,
@@ -79,6 +80,7 @@ class LanguageServer<DocumentType: LanguageServerDocument>: @unchecked Sendable 
     ///   - binary: The binary where the language server is stored.
     ///   - workspacePath: The path of the workspace being opened.
     /// - Returns: An initialized language server.
+    @MainActor
     static func createServer(
         for languageId: LanguageIdentifier,
         with binary: LanguageServerBinary,
