@@ -86,15 +86,13 @@ xcodebuild -project CodeEdit.xcodeproj -scheme CodeEdit -destination 'platform=m
   -skipMacroValidation -skipPackagePluginValidation -resolvePackageDependencies
 ```
 
-Run it with no `Package.resolved` and an empty `-clonedSourcePackagesDirPath` to take the newest allowed versions; re-running it with the resolved file reproduces the lock byte-for-byte. 34 pins, 21 requirement entries, zero constraint violations.
+The package refresh started with 34 pins. Updating SnapshotTesting to 1.19.7 added Swift Custom Dump and Swift Issue Reporting, for 36 pins in the final graph. SnapshotTesting now allows SwiftSyntax 604.0.0, and its assertions use `assertSnapshot(of:)`. Xcode 27.2 resolved the committed versions and built both test targets.
 
 Upgraded: CodeEditSourceEditor 0.15.2, GRDB 7.12.1 (major), Sparkle 2.10.1, SwiftUI-Introspect 27.2.0 (major, renumbered to macOS releases), SwiftLintPlugin 0.65.0, swift-async-algorithms 1.1.7, swift-collections 1.7.7, LanguageServerProtocol 0.14.2, ZIPFoundation 0.9.21, plus the transitive patches JSONRPC 0.9.2, Queue 0.2.2, Rearrange 2.1.1, ProcessEnv 1.0.1, TextStory 0.9.2 and tree-sitter 0.25.10.
 
 Held, with the blocking constraint:
 
 - **CodeEditLanguages 0.1.20** — `CodeEditSourceEditor` 0.15.2 requires it `exact`; 0.1.21 needs a new source-editor release.
-- **swift-snapshot-testing 1.14.2** — the project pins `upToNextMinor`. 1.19.7 renames `assertSnapshot(matching:)` to `of:` (call sites in `CodeEditTests`), widens swift-syntax to `<605`, and the snapshot suites are excluded from the default test plan.
-- **swift-syntax 509.1.1** — capped by the snapshot-testing range `509.0.0 ..< 510.0.0`; 604.0.0 arrives with the snapshot-testing upgrade.
 - **tree-sitter 0.25.10** — `SwiftTreeSitter` 0.25.0 requires `.upToNextMinor(0.25.0)`, so 0.26/0.27 are unreachable until SwiftTreeSitter releases.
 - **swift-glob 0.2.0** — `LanguageClient` 0.8.2 requires `from: 0.0.0` (`< 1.0.0`); 1.0.0 is blocked upstream.
 - **SwiftTerm** — pinned to the `codeedit` fork branch (`2f36f54`); the fork publishes no tags and the branch head still matches the pin.
