@@ -29,33 +29,9 @@ extension WorkspaceDocument.SearchState {
         let searchStream = await asyncController.search(query: searchQuery, 20)
 
         for try await result in searchStream {
-            await withTaskGroup(of: Bool.self) { taskGroup in
-                nonisolated(unsafe) let document = self
-                for file in result.results {
-                    let fileURL = file.url
-                    taskGroup.addTask { @Sendable in
-                        do {
-                            try await document.replaceOccurrencesInFile(
-                                fileURL: fileURL,
-                                query: query,
-                                replacingTerm: replacingTerm
-                            )
-                            return true
-                        } catch {
-                            // TODO: Write log; issue number: #0000
-                            return false
-                        }
-                    }
-                }
-
-                for await taskGroupResults in taskGroup {
-                    if taskGroupResults {
-                        updatedFilesCount += 1
-                    } else {
-                        errorCount += 1
-                    }
-                }
-            }
+            let counts = await replaceOccurrences(in: result.results, query: query, replacingTerm: replacingTerm)
+            updatedFilesCount += counts.updated
+            errorCount += counts.failed
         }
 
         // Display the replacing results to the user
@@ -122,6 +98,7 @@ extension WorkspaceDocument.SearchState {
     ///         provide the range of the keyword to be replaced.
     ///         2. To replace all occurrences of the string within the file,
     ///         pass the start and end index covering the entire range.
+    @MainActor
     func replaceRange(
         file: URL,
         searchTerm: String,
@@ -169,6 +146,44 @@ extension WorkspaceDocument.SearchState {
     func setStatus(_ status: FindNavigatorStatus) async {
         await MainActor.run {
             self.findNavigatorStatus = status
+        }
+    }
+
+    /// Replaces every occurrence of `query` in `results`.
+    /// - Returns: The number of files updated and the number of files that failed to update.
+    private func replaceOccurrences(
+        in results: [SearchIndexer.SearchResult],
+        query: String,
+        replacingTerm: String
+    ) async -> (updated: Int, failed: Int) {
+        await withTaskGroup(of: Bool.self) { taskGroup in
+            let document = self
+            for file in results {
+                let fileURL = file.url
+                taskGroup.addTask { @Sendable in
+                    do {
+                        try await document.replaceOccurrencesInFile(
+                            fileURL: fileURL,
+                            query: query,
+                            replacingTerm: replacingTerm
+                        )
+                        return true
+                    } catch {
+                        // TODO: Write log; issue number: #0000
+                        return false
+                    }
+                }
+            }
+
+            var updated = 0, failed = 0
+            for await succeeded in taskGroup {
+                if succeeded {
+                    updated += 1
+                } else {
+                    failed += 1
+                }
+            }
+            return (updated, failed)
         }
     }
 }

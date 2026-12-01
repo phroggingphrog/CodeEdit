@@ -66,11 +66,18 @@ final class CodeEditWindowController: NSWindowController, NSToolbarDelegate, Obs
         // -----
 
         observers = [
-            splitViewController.splitViewItems.first!.observe(\.isCollapsed, changeHandler: { [weak self] item, _ in
-                self?.navigatorCollapsed = item.isCollapsed
+            splitViewController.splitViewItems.first!.observe(\.isCollapsed, changeHandler: { [weak self] _, change in
+                // Split view items are laid out and observed on the main thread.
+                let isCollapsed = change.newValue ?? false
+                MainActor.assumeIsolated {
+                    self?.navigatorCollapsed = isCollapsed
+                }
             }),
-            splitViewController.splitViewItems.last!.observe(\.isCollapsed, changeHandler: { [weak self] item, _ in
-                self?.inspectorCollapsed = item.isCollapsed
+            splitViewController.splitViewItems.last!.observe(\.isCollapsed, changeHandler: { [weak self] _, change in
+                let isCollapsed = change.newValue ?? false
+                MainActor.assumeIsolated {
+                    self?.inspectorCollapsed = isCollapsed
+                }
             })
         ]
 

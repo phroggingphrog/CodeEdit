@@ -79,8 +79,24 @@ final class CEWorkspaceFileManager: @unchecked Sendable {
             self?.fileSystemEventReceived(events: events)
         }
 
-        Task {
-            try await self.sourceControlManager?.validate()
+        refreshSourceControl { try await $0.validate() }
+    }
+
+    /// Refreshes source control state off the file system event queue.
+    ///
+    /// Source control refreshes can fail, for example when Git cannot run; log that instead of dropping it, since a
+    /// detached `Task` that throws reports nothing.
+    /// - Parameter refresh: The refresh to run against the workspace's source control manager.
+    func refreshSourceControl(
+        _ refresh: @escaping @Sendable (SourceControlManager) async throws -> Void
+    ) {
+        Task { [weak self] in
+            guard let sourceControlManager = self?.sourceControlManager else { return }
+            do {
+                try await refresh(sourceControlManager)
+            } catch {
+                self?.logger.error("Failed to refresh source control state: \(error, privacy: .auto)")
+            }
         }
     }
 

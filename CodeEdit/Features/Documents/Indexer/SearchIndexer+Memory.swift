@@ -8,7 +8,7 @@
 import Foundation
 extension SearchIndexer {
     /// Memory based indexing using NSMutable
-    public class Memory: SearchIndexer {
+    public class Memory: SearchIndexer, @unchecked Sendable {
         // The data index store
         private var store = NSMutableData()
 

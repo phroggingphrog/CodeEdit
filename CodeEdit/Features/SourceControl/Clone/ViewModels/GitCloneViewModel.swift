@@ -31,21 +31,21 @@ class GitCloneViewModel: ObservableObject, @unchecked Sendable {
         }
         return false
     }
-    /// Check if Git is installed
-    /// - Returns: True if Git is found by running "which git" command
+    /// Check if Git is installed and can actually be run by the sandboxed app.
+    /// - Returns: True if ``GitExecutableResolver`` found a Git executable that answers `--version`.
     func isGitInstalled() -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/which")
-        process.arguments = ["git"]
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        do {
-            try process.run()
-            process.waitUntilExit()
-            return process.terminationStatus == 0
-        } catch {
-            return false
-        }
+        GitExecutableResolver.resolve(shellClient: .live()) != nil
+    }
+
+    /// Tells the user their Git installation cannot be used, and what to do instead.
+    private func showGitNotInstalledAlert() {
+        showAlert(
+            alertMsg: "Git installation not found.",
+            infoText: """
+            Install Git, for example with `brew install git`, and try again. The Git bundled with the macOS \
+            command line tools cannot be used inside an app sandbox.
+            """
+        )
     }
 
     /// Check if clipboard contains git url
@@ -60,10 +60,7 @@ class GitCloneViewModel: ObservableObject, @unchecked Sendable {
     /// Clone repository
     func cloneRepository(completionHandler: @escaping (URL) -> Void) {
         if !isGitInstalled() {
-            showAlert(
-                alertMsg: "Git installation not found.",
-                infoText: "Ensure Git is installed on your system and try again."
-            )
+            showGitNotInstalledAlert()
             return
         }
         if repoUrlStr == "" {
@@ -177,30 +174,36 @@ class GitCloneViewModel: ObservableObject, @unchecked Sendable {
         self.isCloning = newValue
     }
 
+    /// Presents a save panel for the clone destination. Panels are main actor isolated and only shown from the UI.
     private func getPath(saveName: String) -> URL? {
-        let dialog = NSSavePanel()
-        dialog.showsResizeIndicator = true
-        dialog.showsHiddenFiles = false
-        dialog.showsTagField = false
-        dialog.prompt = "Clone"
-        dialog.nameFieldStringValue = saveName
-        dialog.nameFieldLabel = "Clone as"
-        dialog.title = "Clone a Repository"
+        MainActor.assumeIsolated {
+            let dialog = NSSavePanel()
+            dialog.showsResizeIndicator = true
+            dialog.showsHiddenFiles = false
+            dialog.showsTagField = false
+            dialog.prompt = "Clone"
+            dialog.nameFieldStringValue = saveName
+            dialog.nameFieldLabel = "Clone as"
+            dialog.title = "Clone a Repository"
 
-        guard dialog.runModal() == NSApplication.ModalResponse.OK,
-              let result = dialog.url else {
-            return nil
+            guard dialog.runModal() == NSApplication.ModalResponse.OK,
+                  let result = dialog.url else {
+                return nil
+            }
+
+            return result
         }
-
-        return result
     }
 
+    /// Presents an alert. Alerts are main actor isolated and only shown from the UI.
     private func showAlert(alertMsg: String, infoText: String) {
-        let alert = NSAlert()
-        alert.messageText = alertMsg
-        alert.informativeText = infoText
-        alert.addButton(withTitle: "OK")
-        alert.alertStyle = .warning
-        alert.runModal()
+        MainActor.assumeIsolated {
+            let alert = NSAlert()
+            alert.messageText = alertMsg
+            alert.informativeText = infoText
+            alert.addButton(withTitle: "OK")
+            alert.alertStyle = .warning
+            alert.runModal()
+        }
     }
 }

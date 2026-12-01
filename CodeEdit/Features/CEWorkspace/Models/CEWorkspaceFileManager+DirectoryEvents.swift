@@ -19,8 +19,7 @@ extension CEWorkspaceFileManager {
             var files: Set<CEWorkspaceFile> = []
             for event in events {
                 // Event returns file/folder that was changed, but in tree we need to update it's parent
-                guard let parentUrl = URL(string: event.path, relativeTo: self.folderUrl)?.deletingLastPathComponent(),
-                      let parentFileItem = self.flattenedFileItems[parentUrl.path] else {
+                guard let parentFileItem = self.parentFileItem(forEventPath: event.path) else {
                     continue
                 }
 
@@ -50,6 +49,17 @@ extension CEWorkspaceFileManager {
                 self.handleGitEvents(events: events)
             }
         }
+    }
+
+    /// Returns the cached file item for the parent directory of a file system event path.
+    ///
+    /// ``DirectoryEventStream`` reports absolute file system paths, which have to be read as paths rather than as
+    /// URLs: `URL(string:relativeTo:)` returns `nil` for paths that contain spaces, `%` or `#`, and those events
+    /// were silently dropped instead of refreshing the navigator.
+    /// - Parameter eventPath: An absolute path reported by the file system event stream.
+    func parentFileItem(forEventPath eventPath: String) -> CEWorkspaceFile? {
+        let parentPath = URL(filePath: eventPath).deletingLastPathComponent().path
+        return flattenedFileItems[parentPath]
     }
 
     func handleGitEvents(events: [DirectoryEventStream.Event]) {
@@ -88,44 +98,32 @@ extension CEWorkspaceFileManager {
 
         // If changes were made to project OR files were staged, refresh changes
         if !notGitChanges.isEmpty || gitIndexChange != nil {
-            Task {
-                await self.sourceControlManager?.refreshAllChangedFiles()
-            }
+            refreshSourceControl { await $0.refreshAllChangedFiles() }
         }
 
         // If changes were stashed, refresh stashed entries
         if gitStashChange != nil {
-            Task {
-                try await self.sourceControlManager?.refreshStashEntries()
-            }
+            refreshSourceControl { try await $0.refreshStashEntries() }
         }
 
         // If branches were added or removed, refresh branches
         if gitBranchChange != nil {
-            Task {
-                await self.sourceControlManager?.refreshBranches()
-            }
+            refreshSourceControl { await $0.refreshBranches() }
         }
 
         // If HEAD was changed, refresh the current branch
         if gitHeadChange != nil {
-            Task {
-                await self.sourceControlManager?.refreshCurrentBranch()
-            }
+            refreshSourceControl { await $0.refreshCurrentBranch() }
         }
 
         // If git config changed, refresh remotes
         if gitConfigChange != nil {
-            Task {
-                try await self.sourceControlManager?.refreshRemotes()
-            }
+            refreshSourceControl { try await $0.refreshRemotes() }
         }
 
         // If .git folder was added or removed, check if repository is valid
         if gitFolderChange != nil {
-            Task {
-                try await self.sourceControlManager?.validate()
-            }
+            refreshSourceControl { try await $0.validate() }
         }
     }
 

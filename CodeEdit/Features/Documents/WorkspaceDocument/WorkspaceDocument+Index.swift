@@ -93,7 +93,7 @@ extension WorkspaceDocument.SearchState {
     func getFileContent(from filePaths: [URL]) async -> [SearchIndexer.AsyncManager.TextFile] {
         var textFiles = [SearchIndexer.AsyncManager.TextFile]()
         for file in filePaths {
-            if let content = try? String(contentsOf: file) {
+            if let content = FileHelper.readText(at: file) {
                 textFiles.append(
                     SearchIndexer.AsyncManager.TextFile(url: file.standardizedFileURL, text: content)
                 )

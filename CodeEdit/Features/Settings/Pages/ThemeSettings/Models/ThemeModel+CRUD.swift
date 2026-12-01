@@ -74,9 +74,11 @@ extension ThemeModel {
                     guard let terminalColors = try theme.terminal.allProperties() as? [String: Theme.Attributes],
                           let editorColors = try theme.editor.allProperties() as? [String: Theme.Attributes]
                     else {
-                        print("error")
-                        // TODO: Throw a proper error
-                        throw NSError() // swiftlint:disable:this discouraged_direct_init
+                        throw NSError(
+                            domain: "CodeEdit.ThemeModel",
+                            code: 1,
+                            userInfo: [NSLocalizedDescriptionKey: "Theme is missing its terminal or editor colours."]
+                        )
                     }
 
                     // check if there are any overrides in `settings.json`
@@ -131,6 +133,7 @@ extension ThemeModel {
         }
     }
 
+    @MainActor
     func importTheme() {
         let openPanel = NSOpenPanel()
         let allowedTypes = [UTType(filenameExtension: "cetheme")!]

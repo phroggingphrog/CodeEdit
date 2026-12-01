@@ -8,7 +8,8 @@
 import AppKit
 
 extension NSSplitViewItem {
-    @objc fileprivate var canCollapseSwizzled: Bool {
+    // `NSSplitViewItem.canCollapse` is read while AppKit lays out on the main thread, like the getter it replaces.
+    @MainActor @objc fileprivate var canCollapseSwizzled: Bool {
         if let check = self.viewController.view.window?.isSettingsWindow, check {
             return false
         }

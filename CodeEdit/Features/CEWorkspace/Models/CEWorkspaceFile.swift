@@ -269,15 +269,18 @@ final class CEWorkspaceFile: Codable, Comparable, Hashable, Identifiable, Editor
     /// Loads the ``fileDocument`` property with a new ``CodeFileDocument`` and registers it with the shared
     /// ``CodeEditDocumentController``.
     func loadCodeFile() throws {
-        let codeFile = try CodeFileDocument(contentsOf: resolvedURL, ofType: contentType?.identifier ?? "")
-        CodeEditDocumentController.shared.addDocument(codeFile)
-        self.fileDocument = codeFile
+        // Loading an `NSDocument` and registering it with the document controller happens on the main actor.
+        try MainActor.assumeIsolated {
+            let codeFile = try CodeFileDocument(contentsOf: resolvedURL, ofType: contentType?.identifier ?? "")
+            CodeEditDocumentController.shared.addDocument(codeFile)
+            self.fileDocument = codeFile
+        }
     }
 
     // MARK: Statics
     /// The default `FileManager` instance
     /// `FileManager.default` is safe to share for these stateless queries; all access is serialized by the caller.
-    static nonisolated(unsafe) let fileManager = FileManager.default
+    nonisolated(unsafe) static let fileManager = FileManager.default
 
     // MARK: Intents
     /// Allows the user to view the file or folder in the finder application

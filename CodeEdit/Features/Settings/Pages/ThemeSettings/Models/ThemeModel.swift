@@ -16,7 +16,7 @@ import UniformTypeIdentifiers
 /// private var themeModel: ThemeModel = .shared
 /// ```
 final class ThemeModel: ObservableObject, @unchecked Sendable {
-    static nonisolated(unsafe) let shared: ThemeModel = .init()
+    static let shared: ThemeModel = .init()
 
     @AppSettings(\.theme)
     var settings
@@ -129,7 +129,7 @@ final class ThemeModel: ObservableObject, @unchecked Sendable {
     }
 
     /// Initialize to the app's current appearance.
-    var selectedAppearance: ThemeSettingsAppearances {
+    @MainActor var selectedAppearance: ThemeSettingsAppearances {
         NSApp.effectiveAppearance.name == .darkAqua ? .dark : .light
     }
 
@@ -155,6 +155,7 @@ final class ThemeModel: ObservableObject, @unchecked Sendable {
         }
     }
 
+    @MainActor
     func exportTheme(_ theme: Theme) {
         guard let themeFileURL = theme.fileURL else {
             print("Theme file URL not found.")
@@ -179,6 +180,7 @@ final class ThemeModel: ObservableObject, @unchecked Sendable {
         }
     }
 
+    @MainActor
     func exportAllCustomThemes() {
             let openPanel = NSOpenPanel()
             openPanel.prompt = "Export"

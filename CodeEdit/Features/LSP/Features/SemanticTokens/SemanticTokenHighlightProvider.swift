@@ -35,13 +35,14 @@ final class SemanticTokenHighlightProvider<
     private var tokenMap: SemanticTokenMap?
     private var documentURI: String?
     weak var languageServer: LanguageServer<DocumentType>?
-    private weak var textView: TextView?
+    // `TextView` is a main actor type; the provider only touches it from the main actor.
+    nonisolated(unsafe) private weak var textView: TextView?
 
     private var lastEditCallback: EditCallback?
     private var pendingHighlightCallbacks: [HighlightCallback] = []
     private var storage: Storage
 
-    var documentRange: NSRange {
+    @MainActor var documentRange: NSRange {
         textView?.documentRange ?? .zero
     }
 
@@ -154,8 +155,13 @@ final class SemanticTokenHighlightProvider<
     func setUp(textView: TextView, codeLanguage: CodeLanguage) {
         // Send off a request to get the initial token data
         self.textView = textView
+        // A detached library callback has no task to attach to; failures are reported through the LSP log.
         Task {
-            try await self.documentDidChange()
+            do {
+                try await self.documentDidChange()
+            } catch {
+                // Nothing to surface to the user beyond the server's own log entry.
+            }
         }
     }
 
