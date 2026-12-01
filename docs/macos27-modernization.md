@@ -101,6 +101,10 @@ Call-site migrations: `SoftwareUpdater` now supplies the appcast URL through `SP
 
 `The folder “Output” doesn’t exist.` is not fixed by SwiftLintPlugin 0.65.0 — `Plugins/SwiftLint/main.swift` is byte-identical to 0.59.1 and still passes `outputFilesDirectory` without creating it. The diagnostic is non-fatal (`TEST BUILD SUCCEEDED`). For a clean log either pre-create `Output` in each `BuildToolPluginIntermediates/*/SwiftLint` directory, or set `DISABLE_SWIFTLINT=1` for local builds (the plugin then returns no commands) and keep `swiftlint --strict` in `.github/workflows/lint.yml` as the enforcing pass. A real fix belongs upstream in the plugin; package checkouts are never edited.
 
-## Remaining work
+## Integrated macOS 27 build
 
-Review remaining concurrency and deprecation diagnostics and the planned UI redesign with light/dark and narrow/default window inspection.
+The integrated revision `5d4c50ec` built Debug and Release with Xcode 27.2 and Swift 6.4.2 on the Mac mini running macOS 27.0. Both bundles passed strict ad-hoc signature verification. SwiftLint 0.65.0 reported zero findings in strict mode. The configured unit suite passed 161 tests and skipped two disabled task tests. The UI runner stopped at Automation Mode authentication before any UI test executed. The Mini still requires authentication. Build logs and `.xcresult` bundles are in `/Users/acha/phrog-workspace/_runner/CodeEdit-upgrade.CJDQzr/`.
+
+In the sandboxed app, a local Git fixture showed its active branch, modified file, commit history, and local branches. The unit tests also exercised Git status and diff. The narrow workspace showed all three Source Control segments at the 242-point navigator width. Visual evidence remains local. See [workspace changes](macos27-phase4-workspace-chrome.md) for the native API changes.
+
+The separately enabled legacy component snapshots matched two of ten references before the native workspace changes. The run preserved the old images. Branch switching and notification actions from toolbar overflow, full UI automation, the MacBook, macOS 27.2.1, and a signed Sparkle update remain unverified.
