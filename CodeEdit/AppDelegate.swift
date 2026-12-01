@@ -13,7 +13,7 @@ import OSLog
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "", category: "AppDelegate")
-    private let updater = SoftwareUpdater()
+    private let updater = SoftwareUpdater.shared
 
     @Environment(\.openWindow)
     var openWindow
