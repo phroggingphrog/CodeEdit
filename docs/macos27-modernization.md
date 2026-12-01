@@ -76,6 +76,33 @@ xcodebuild -xctestrun /path/to/CodeEdit_CodeEditTestPlan_macosx27.2-arm64.xctest
 
 On a fresh build directory, SwiftLint 0.59.1 can finish linting and still report `The folder “Output” doesn’t exist.` If this occurs, create `Output` in each generated `SwiftLint` directory under `DerivedData/Build/Intermediates.noindex/BuildToolPluginIntermediates` and rerun `build-for-testing`. The workaround affects only the generated build directory.
 
+## SwiftPM dependency refresh — phase 2
+
+Resolved on the Mini with Xcode 27.2 (27B52) / macOS 27.2 SDK / Swift 6.4.2, deployment target macOS 27. Every pin now sits at the newest release its constraints allow.
+
+```sh
+xcodebuild -project CodeEdit.xcodeproj -scheme CodeEdit -destination 'platform=macOS' \
+  -derivedDataPath <scratch> -clonedSourcePackagesDirPath <scratch>/SourcePackages \
+  -skipMacroValidation -skipPackagePluginValidation -resolvePackageDependencies
+```
+
+Run it with no `Package.resolved` and an empty `-clonedSourcePackagesDirPath` to take the newest allowed versions; re-running it with the resolved file reproduces the lock byte-for-byte. 34 pins, 21 requirement entries, zero constraint violations.
+
+Upgraded: CodeEditSourceEditor 0.15.2, GRDB 7.12.1 (major), Sparkle 2.10.1, SwiftUI-Introspect 27.2.0 (major, renumbered to macOS releases), SwiftLintPlugin 0.65.0, swift-async-algorithms 1.1.7, swift-collections 1.7.7, LanguageServerProtocol 0.14.2, ZIPFoundation 0.9.21, plus the transitive patches JSONRPC 0.9.2, Queue 0.2.2, Rearrange 2.1.1, ProcessEnv 1.0.1, TextStory 0.9.2 and tree-sitter 0.25.10.
+
+Held, with the blocking constraint:
+
+- **CodeEditLanguages 0.1.20** — `CodeEditSourceEditor` 0.15.2 requires it `exact`; 0.1.21 needs a new source-editor release.
+- **swift-snapshot-testing 1.14.2** — the project pins `upToNextMinor`. 1.19.7 renames `assertSnapshot(matching:)` to `of:` (call sites in `CodeEditTests`), widens swift-syntax to `<605`, and the snapshot suites are excluded from the default test plan.
+- **swift-syntax 509.1.1** — capped by the snapshot-testing range `509.0.0 ..< 510.0.0`; 604.0.0 arrives with the snapshot-testing upgrade.
+- **tree-sitter 0.25.10** — `SwiftTreeSitter` 0.25.0 requires `.upToNextMinor(0.25.0)`, so 0.26/0.27 are unreachable until SwiftTreeSitter releases.
+- **swift-glob 0.2.0** — `LanguageClient` 0.8.2 requires `from: 0.0.0` (`< 1.0.0`); 1.0.0 is blocked upstream.
+- **SwiftTerm** — pinned to the `codeedit` fork branch (`2f36f54`); the fork publishes no tags and the branch head still matches the pin.
+
+Call-site migrations: `SoftwareUpdater` now supplies the appcast URL through `SPUUpdaterDelegate.feedURLString(for:)` and clears the feed URL the deprecated `setFeedURL` persisted (Sparkle deprecated it in 2.10; the baseline emitted two deprecation warnings). The two `SwiftUIIntrospect` call sites gained `.v26, .v27`: introspect matches `isCurrent`, so a list ending at `.v15` silently disabled both modifiers on macOS 27.
+
+`The folder “Output” doesn’t exist.` is not fixed by SwiftLintPlugin 0.65.0 — `Plugins/SwiftLint/main.swift` is byte-identical to 0.59.1 and still passes `outputFilesDirectory` without creating it. The diagnostic is non-fatal (`TEST BUILD SUCCEEDED`). For a clean log either pre-create `Output` in each `BuildToolPluginIntermediates/*/SwiftLint` directory, or set `DISABLE_SWIFTLINT=1` for local builds (the plugin then returns no commands) and keep `swiftlint --strict` in `.github/workflows/lint.yml` as the enforcing pass. A real fix belongs upstream in the plugin; package checkouts are never edited.
+
 ## Remaining work
 
 Review remaining concurrency and deprecation diagnostics and the planned UI redesign with light/dark and narrow/default window inspection.

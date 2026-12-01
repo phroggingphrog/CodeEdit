@@ -12,9 +12,24 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, @unchecke
     private var updater: SPUUpdater?
     private var automaticallyChecksForUpdatesObservation: NSKeyValueObservation?
     private var lastUpdateCheckDateObservation: NSKeyValueObservation?
-    private var appcastURL = URL(
-        string: "https://github.com/CodeEditApp/CodeEdit/releases/download/latest/appcast.xml"
-    )!
+
+    /// Guarded by `appcastURLLock` because the value is written on the main actor after the release lookup
+    /// and read by Sparkle from the updater delegate callback. `nil` means "let Sparkle use the Info.plist feed".
+    private let appcastURLLock = NSLock()
+    private var storedAppcastURL: URL?
+
+    private var appcastURL: URL? {
+        get {
+            appcastURLLock.lock()
+            defer { appcastURLLock.unlock() }
+            return storedAppcastURL
+        }
+        set {
+            appcastURLLock.lock()
+            defer { appcastURLLock.unlock() }
+            storedAppcastURL = newValue
+        }
+    }
 
     @Published var automaticallyChecksForUpdates = false {
         didSet {
@@ -37,16 +52,13 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, @unchecke
         let request = URLRequest(url: url)
         guard let data = try? await URLSession.shared.data(for: request),
               let result = try? JSONDecoder().decode(GHAPIResult.self, from: data.0) else {
-            await MainActor.run {
-                self.updater?.setFeedURL(nil)
-            }
+            // No release lookup: keep `appcastURL` unset so Sparkle falls back to the Info.plist feed.
             return
         }
         await MainActor.run {
             appcastURL = URL(
                 string: "https://github.com/CodeEditApp/CodeEdit/releases/download/\(result.tagName)/appcast.xml"
             )!
-            self.updater?.setFeedURL(appcastURL)
         }
     }
 
@@ -57,6 +69,10 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, @unchecke
             updaterDelegate: self,
             userDriverDelegate: nil
         ).updater
+
+        // Releases before the Sparkle 2.10 migration persisted the feed URL through `setFeedURL`,
+        // which now conflicts with ``feedURLString(for:)``. Clear it once so the delegate wins.
+        updater?.clearFeedURLFromUserDefaults()
 
         feedURLTask = Task {
             await setFeedURL()
@@ -92,6 +108,10 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, @unchecke
         return ["dev"]
         // }
         // return []
+    }
+
+    func feedURLString(for updater: SPUUpdater) -> String? {
+        appcastURL?.absoluteString
     }
 
     func checkForUpdates() {
