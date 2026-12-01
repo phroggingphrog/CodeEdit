@@ -1,29 +1,55 @@
 # macOS 27 modernization
 
-The `codeedit/macos27-modernization` branch continues the recovered Swift 6 migration from the original modernization worktree. The project uses macOS 27 as its deployment target across configurations and Swift 6 across targets.
+The `codeedit/macos27-modernization` branch continues the recovered Swift 6 migration. All project configurations target macOS 27; all targets use Swift 6. The personal fork is https://github.com/phroggingphrog/CodeEdit.
 
-## Current progress
+## Verification on the Mac mini — December 1, 2026
 
-- Recovered the existing concurrency and SDK compatibility changes without modifying the source worktree.
-- Removed legacy fallbacks in the shared glass view, utility pane toolbar and status bar. The glass representable now uses a concrete `NSGlassEffectView` type.
-- Created the personal fork at https://github.com/phroggingphrog/CodeEdit.
+Xcode 27.2 (27B52), Swift 6.4.2, macOS 27.2 SDK, arm64. Xcode was installed through the App Store, its license accepted, and first-launch components installed. Build and test evidence below comes from the Mini.
 
-## Verification on the Mac mini
+- Debug build passed with local ad-hoc signing.
+- Configured unit suite passed: 140 passed, zero failures, two explicitly disabled task-control tests skipped.
+- All 676 Swift sources passed frontend parsing. Project plist validation and `git diff --check` passed.
+- UI targets compile, but UI execution remains blocked. The runner times out before executing any UI test: `Timed out while enabling automation mode.` The failure repeated from the logged-in desktop session and after a test-service restart. Full verification is therefore incomplete.
+- The default test plan excludes snapshot suites and registry tests. These have not been verified.
+- Compiler concurrency and deprecation warnings remain. SwiftLint reports warnings without serious violations. The pinned SwiftLint 0.59.1 plugin initially reported missing `Output` directories; creating its generated output directories in DerivedData allowed subsequent lint steps to complete. No dependency source was changed.
 
-- Swift 6.4.2 frontend parsing passed for all changed Swift sources.
-- `plutil -lint CodeEdit.xcodeproj/project.pbxproj` passed.
-- `git diff --check` passed.
-- Full build, unit tests and rendered UI inspection are pending: this machine currently has Command Line Tools, but no full Xcode installation. Parsing does not type-check SwiftUI/AppKit code or validate concurrency isolation.
+Local evidence directory: `/Users/acha/phrog-workspace/_runner/CodeEdit-mini-verification/`.
+
+- `debug-final.log`: final Debug build.
+- `unit-tests.log`, `unit-tests.xcresult`, `unit-tests-summary.json`: passing unit-only run.
+- `full-tests.xcresult`: initial full-plan run, including passing units and failed UI-runner initialization.
+- `ui-tests.xcresult`, `ui-retry.xcresult`: UI runner failures.
+
+The temporary desktop test job was unloaded and the normal Automation Mode authentication requirement restored after verification attempts.
+
+## Fixes made during verification
+
+- Isolated AppKit-facing tests and language-server document operations to the main actor, fixing Swift 6 compilation errors and runtime executor assertions.
+- Replaced the UI tests' mutable global temporary-name registry with UUIDs.
+- Made the buffering language-server mock an actor; ensured its timeout cancels the event stream instead of hanging.
+- Preserved caller isolation in the asynchronous polling helper.
+- Waited for evaluated search results to publish before `search()` returns.
+- Explicitly folded diacritics before fuzzy-search ASCII conversion.
+- Avoided synchronously dispatching a document reload onto the main queue when already running there.
+- Updated UI selectors, file-opening waits, terminal-output assertions, and About-window diagnostics. Runtime verification of these UI changes is still pending on the Mini.
+
+## Commands
+
+```sh
+xcodebuild -project CodeEdit.xcodeproj -scheme CodeEdit -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath /Users/acha/phrog-workspace/_runner/CodeEdit-mini-derived \
+  -skipMacroValidation -skipPackagePluginValidation -jobs 4 \
+  CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= build
+
+xcodebuild -project CodeEdit.xcodeproj -scheme CodeEdit -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath /Users/acha/phrog-workspace/_runner/CodeEdit-mini-derived \
+  -only-testing:CodeEditTests -parallel-testing-enabled NO \
+  -skipMacroValidation -skipPackagePluginValidation \
+  CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= test-without-building
+```
 
 ## Remaining work
 
-1. Build with Xcode 27 and resolve remaining diagnostics; review recovered `nonisolated(unsafe)` and `@unchecked Sendable` uses.
-2. Finish removing obsolete availability branches and deprecated APIs throughout the app.
-3. Complete the window, navigator, editor, inspector, settings and welcome UI modernization.
-4. Run unit tests and inspect the changed screens in light/dark appearances and narrow/default window sizes.
-
-Build with signing disabled for local verification:
-
-```sh
-xcodebuild -project CodeEdit.xcodeproj -scheme CodeEdit -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
-```
+Resolve the Mini's UI automation initialization failure and run the UI suite. Review remaining unsafe concurrency escape hatches, finish deprecated API and availability-guard cleanup, and complete the planned UI redesign with light/dark and narrow/default window inspection.

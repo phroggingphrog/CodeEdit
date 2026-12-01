@@ -7,6 +7,7 @@
 
 import XCTest
 
+@MainActor
 enum App {
     static func launchWithCodeEditWorkspace() -> XCUIApplication {
         let application = XCUIApplication()

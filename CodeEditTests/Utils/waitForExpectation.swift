@@ -6,6 +6,7 @@
 //
 
 func waitForExpectation(
+    isolation: isolated (any Actor)? = #isolation,
     timeout: ContinuousClock.Duration = .seconds(2.0),
     _ expectation: () throws -> Bool,
     onTimeout: () throws -> Void

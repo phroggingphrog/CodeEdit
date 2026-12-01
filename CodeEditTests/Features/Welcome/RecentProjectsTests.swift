@@ -14,6 +14,7 @@ import Foundation
 // MARK: - helpers
 // -----------------------------------------------------------------------------
 
+@MainActor
 private let testDefaults: UserDefaults = {
     let name = "RecentsStoreTests.\(UUID())"
     let userDefaults   = UserDefaults(suiteName: name)!

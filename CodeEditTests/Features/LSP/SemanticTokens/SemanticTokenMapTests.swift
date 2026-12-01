@@ -10,6 +10,7 @@ import CodeEditSourceEditor
 import LanguageServerProtocol
 @testable import CodeEdit
 
+@MainActor
 final class SemanticTokenMapTests: XCTestCase {
     // Ignores the line parameter and just returns a range from the char and length for testing
     struct MockRangeProvider: SemanticTokenMapRangeProvider {

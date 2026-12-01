@@ -14,8 +14,10 @@ import LanguageServerProtocol
 
 @testable import CodeEdit
 
+@MainActor
 final class LanguageServerDocumentObjectsTests: XCTestCase {
-    final class MockDocumentType: LanguageServerDocument {
+    @MainActor
+    final class MockDocumentType: @preconcurrency LanguageServerDocument {
         var content: NSTextStorage?
         var languageServerURI: String?
         var languageServerObjects: LanguageServerDocumentObjects<MockDocumentType>

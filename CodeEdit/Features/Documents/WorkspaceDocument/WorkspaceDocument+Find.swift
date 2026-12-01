@@ -137,9 +137,13 @@ extension WorkspaceDocument.SearchState {
             }
         }
 
-        evaluateResultGroup.notify(queue: evaluateSearchQueue) {
-            Task { @MainActor [weak self] in
-                self?.setSearchResults()
+        // Finish only after all evaluated results have been published on the main actor.
+        await withCheckedContinuation { continuation in
+            evaluateResultGroup.notify(queue: evaluateSearchQueue) {
+                Task { @MainActor [weak self] in
+                    self?.setSearchResults()
+                    continuation.resume()
+                }
             }
         }
     }

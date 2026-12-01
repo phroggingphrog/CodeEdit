@@ -7,6 +7,7 @@
 
 import XCTest
 
+@MainActor
 final class ProjectNavigatorUITests: XCTestCase {
 
     var application: XCUIApplication!
@@ -28,15 +29,15 @@ final class ProjectNavigatorUITests: XCTestCase {
         // Open the README.md
         let readmeRow = Query.Navigator.getProjectNavigatorRow(fileTitle: "README.md", navigator)
         XCTAssertFalse(Query.Navigator.rowContainsDisclosureIndicator(readmeRow), "File has disclosure indicator")
-        readmeRow.click()
+        readmeRow.doubleClick()
 
         let tabBar = Query.Window.getTabBar(window)
         XCTAssertTrue(tabBar.exists)
         let readmeTab = Query.TabBar.getTab(labeled: "README.md", tabBar)
-        XCTAssertTrue(readmeTab.exists)
+        XCTAssertTrue(readmeTab.waitForExistence(timeout: 5))
 
         let readmeEditor = Query.Window.getFirstEditor(window)
-        XCTAssertTrue(readmeEditor.exists)
+        XCTAssertTrue(readmeEditor.waitForExistence(timeout: 5))
         XCTAssertNotNil(readmeEditor.value as? String)
 
         let rowCount = navigator.descendants(matching: .outlineRow).count

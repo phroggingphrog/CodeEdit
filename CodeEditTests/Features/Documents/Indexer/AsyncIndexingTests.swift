@@ -8,6 +8,7 @@
 import XCTest
 @testable import CodeEdit
 
+@MainActor
 final class AsyncIndexingTests: XCTestCase {
     func testAddDocuments() {
         guard let index = SearchIndexer.Memory.create() else {

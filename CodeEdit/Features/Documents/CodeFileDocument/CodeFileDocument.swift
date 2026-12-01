@@ -256,15 +256,14 @@ final class CodeFileDocument: NSDocument, ObservableObject {
             guard isDocumentEdited else {
                 fileModificationDate = getModificationDate()
                 if let fileURL, let fileType {
-                    // This blocks the presented item thread intentionally. If we don't wait, we'll receive more updates
-                    // that the file has changed and we'll end up dispatching multiple reads.
-                    // The presented item thread expects this operation to by synchronous anyways.
-
-                    // https://github.com/CodeEditApp/CodeEdit/issues/2091
-                    // We can't use `.asyncAndWait` on Ventura as it seems the symbol is missing on that platform.
-                    // Could be just for x86 machines.
-                    DispatchQueue.main.sync {
+                    // File-presenter callbacks must finish reading before returning to avoid duplicate reads.
+                    // A caller already on the main thread must not synchronously dispatch to the same queue.
+                    if Thread.isMainThread {
                         try? self.read(from: fileURL, ofType: fileType)
+                    } else {
+                        DispatchQueue.main.sync {
+                            try? self.read(from: fileURL, ofType: fileType)
+                        }
                     }
                 }
                 return

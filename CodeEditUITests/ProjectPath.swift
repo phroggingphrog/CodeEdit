@@ -17,20 +17,9 @@ func projectPath() -> String {
     )
 }
 
-private var tempProjectPathIds = Set<String>()
-
-private func makeTempID() -> String {
-    let id = String((0..<10).map { _ in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-".randomElement()! })
-    if tempProjectPathIds.contains(id) {
-        return makeTempID()
-    }
-    tempProjectPathIds.insert(id)
-    return id
-}
-
 func tempProjectPath() throws -> String {
     let baseDir = FileManager.default.temporaryDirectory.appending(path: "CodeEditUITests")
-    let id = makeTempID()
+    let id = UUID().uuidString
     let path = baseDir.appending(path: id)
     try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
     return path.path(percentEncoded: false)
@@ -39,5 +28,4 @@ func tempProjectPath() throws -> String {
 func cleanUpTempProjectPaths() throws {
     let baseDir = FileManager.default.temporaryDirectory.appending(path: "CodeEditUITests")
     try FileManager.default.removeItem(at: baseDir)
-    tempProjectPathIds.removeAll()
 }

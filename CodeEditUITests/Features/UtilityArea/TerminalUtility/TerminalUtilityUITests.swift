@@ -7,6 +7,7 @@
 
 import XCTest
 
+@MainActor
 final class TerminalUtilityUITests: XCTestCase {
     var app: XCUIApplication!
     var window: XCUIElement!
@@ -31,19 +32,22 @@ final class TerminalUtilityUITests: XCTestCase {
         let terminal = utilityArea.textViews["Terminal Emulator"]
         XCTAssertTrue(terminal.exists)
         terminal.click()
-        terminal.typeText("echo hello world")
+        let marker = "codeedit-test-" + UUID().uuidString
+        terminal.typeText("echo " + marker)
         terminal.typeKey(.enter, modifierFlags: [])
 
-        let value = try XCTUnwrap(terminal.value as? String)
-        XCTAssertEqual(value.components(separatedBy: "hello world").count - 1, 2)
+        waitForOutput(marker, in: terminal)
     }
 
     func testTerminalsKeepData() throws {
         var terminal = utilityArea.textViews["Terminal Emulator"]
         XCTAssertTrue(terminal.exists)
         terminal.click()
-        terminal.typeText("echo hello world")
+        let marker = "codeedit-test-" + UUID().uuidString
+        terminal.typeText("echo " + marker)
         terminal.typeKey(.enter, modifierFlags: [])
+
+        waitForOutput(marker, in: terminal)
 
         let terminals = utilityArea.descendants(matching: .any).matching(identifier: "terminalsList").element
         XCTAssertTrue(terminals.exists)
@@ -56,7 +60,15 @@ final class TerminalUtilityUITests: XCTestCase {
         terminal = utilityArea.textViews["Terminal Emulator"]
         XCTAssertTrue(terminal.exists)
 
-        let finalValue = try XCTUnwrap(terminal.value as? String)
-        XCTAssertEqual(finalValue.components(separatedBy: "hello world").count - 1, 2)
+        waitForOutput(marker, in: terminal)
+    }
+
+    private func waitForOutput(_ marker: String, in terminal: XCUIElement) {
+        // Match command output on its own line, excluding shell echoes and suggestions.
+        let output = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS %@", "\n" + marker),
+            object: terminal
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [output], timeout: 5), .completed)
     }
 }

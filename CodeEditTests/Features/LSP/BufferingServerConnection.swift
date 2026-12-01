@@ -15,13 +15,13 @@ import JSONRPC
 /// To listen for changes, this type produces an async stream of all requests and notifications. Use the
 /// `clientEventSequence` sequence to receive a copy of both whenever they're updated.
 /// 
-class BufferingServerConnection: ServerConnection {
+actor BufferingServerConnection: ServerConnection {
     typealias ClientEventSequence = AsyncStream<([ClientRequest], [ClientNotification])>
 
-    public var eventSequence: EventSequence
+    public nonisolated let eventSequence: EventSequence
 
     /// A sequence of all events.
-    public var clientEventSequence: ClientEventSequence
+    public nonisolated let clientEventSequence: ClientEventSequence
     private var clientEventContinuation: ClientEventSequence.Continuation
 
     private var id = 0

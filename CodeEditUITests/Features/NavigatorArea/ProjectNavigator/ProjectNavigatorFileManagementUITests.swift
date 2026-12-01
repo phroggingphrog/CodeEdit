@@ -7,6 +7,7 @@
 
 import XCTest
 
+@MainActor
 final class ProjectNavigatorFileManagementUITests: XCTestCase {
 
     var app: XCUIApplication!
@@ -81,7 +82,7 @@ final class ProjectNavigatorFileManagementUITests: XCTestCase {
     func testCreateNewFiles() throws {
         // Add a few files with the navigator button
         for idx in 0..<5 {
-            let addButton = window.popUpButtons["addButton"]
+            let addButton = window.descendants(matching: .any).matching(identifier: "addButton").firstMatch
             addButton.click()
             let addMenu = addButton.menus.firstMatch
             addMenu.menuItems["Add File"].click()

@@ -16,7 +16,11 @@ extension String {
     /// normalised content of each character in the string.
     func normalise() -> [FuzzySearchCharacter] {
         return self.lowercased().map { char in
-            guard let data = String(char).data(using: .ascii, allowLossyConversion: true),
+            let foldedCharacter = String(char).folding(
+                options: .diacriticInsensitive,
+                locale: Locale(identifier: "en_US_POSIX")
+            )
+            guard let data = foldedCharacter.data(using: .ascii, allowLossyConversion: true),
                   let normalisedCharacter = String(data: data, encoding: .ascii) else {
                 return FuzzySearchCharacter(content: String(char), normalisedContent: String(char))
             }

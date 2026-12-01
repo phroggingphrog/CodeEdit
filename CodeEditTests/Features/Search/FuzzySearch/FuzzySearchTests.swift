@@ -8,6 +8,7 @@
 import XCTest
 @testable import CodeEdit
 
+@MainActor
 final class FuzzySearchTests: XCTestCase {
     func testNormalisation() {
         XCTAssertEqual("ü".normalise()[0].normalisedContent, "u")

@@ -9,6 +9,7 @@ import XCTest
 
 /// Tests for window closing commands.
 /// - Note: feel free to add on in the future and change this test name.
+@MainActor
 final class WindowCloseCommandTests: XCTestCase {
     // swiftier api (expectation(that: , on:, willEqual:) doesn't work :(
     let notExistsPredicate = NSPredicate(format: "exists == false")
@@ -105,7 +106,10 @@ final class WindowCloseCommandTests: XCTestCase {
         application = App.launch()
         let window = Query.getAboutWindow(application)
         application.typeKey("2", modifierFlags: [.shift, .command])
-        XCTAssertTrue(window.waitForExistence(timeout: 5.0), "About didn't open")
+        XCTAssertTrue(
+            window.waitForExistence(timeout: 5.0),
+            "About didn't open. Accessibility hierarchy: \(application.debugDescription)"
+        )
 
         let expectation = expectation(for: notExistsPredicate, evaluatedWith: window)
         application.typeKey("w", modifierFlags: .command)

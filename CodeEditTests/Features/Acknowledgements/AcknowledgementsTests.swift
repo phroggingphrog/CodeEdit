@@ -8,6 +8,7 @@
 import XCTest
 @testable import CodeEdit
 
+@MainActor
 final class AcknowledgementsTests: XCTestCase {
 
     var model: AcknowledgementsViewModel!
