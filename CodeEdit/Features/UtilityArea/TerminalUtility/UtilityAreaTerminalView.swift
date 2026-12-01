@@ -161,7 +161,7 @@ struct UtilityAreaTerminalView: View {
         } leadingSidebar: { _ in
             UtilityAreaTerminalSidebar()
         }
-        .onAppear {
+        .task {
             guard let workspaceURL = workspace.fileURL else {
                 assertionFailure("Workspace does not have a file URL.")
                 return

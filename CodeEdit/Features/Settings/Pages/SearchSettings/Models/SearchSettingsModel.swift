@@ -22,7 +22,7 @@ final class SearchSettingsModel: ObservableObject, @unchecked Sendable {
         self.ignoreGlobPatterns = value
     }
 
-    static nonisolated(unsafe) let shared: SearchSettingsModel = .init()
+    static let shared: SearchSettingsModel = .init()
 
     /// Default instance of the `FileManager`
     private let filemanager = FileManager.default

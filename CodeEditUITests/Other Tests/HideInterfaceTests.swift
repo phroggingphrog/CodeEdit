@@ -71,20 +71,21 @@ final class HideInterfaceUITests: XCTestCase {
     /// Test 3: Show interface shows all panels when none are visible.
     func testShowInterfaceShowsAllWhenNoneVisible() {
         let viewMenu = app.menuBars.menuBarItems["View"]
-        // Ensure all panels are hidden
         for panel in allPanels() {
-            let hideItem = "Hide \(panel)"
-            if viewMenu.menuItems[hideItem].exists {
-                viewMenu.menuItems[hideItem].click()
+            let hideItem = viewMenu.menuItems["Hide \(panel)"]
+            if hideItem.exists {
+                hideItem.click()
             }
+            XCTAssertTrue(viewMenu.menuItems["Show \(panel)"].waitForExistence(timeout: 5), "\(panel) should be hidden")
         }
 
-        // Verify button says Show Interface
         viewMenu.click()
-        XCTAssertTrue(viewMenu.menuItems["Show Interface"].exists, "Interface button should say Show Interface")
-
-        // Show interface without waiting
-        viewMenu.menuItems[("Show Interface")].click()
+        let showInterface = viewMenu.menuItems["Show Interface"]
+        guard showInterface.waitForExistence(timeout: 5) else {
+            XCTFail("Interface button should say Show Interface")
+            return
+        }
+        showInterface.click()
 
         // Verify all panels are shown
         viewMenu.click()

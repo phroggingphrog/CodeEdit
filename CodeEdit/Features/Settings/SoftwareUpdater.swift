@@ -8,17 +8,20 @@
 import Foundation
 import Sparkle
 
-class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, @unchecked Sendable {
-    private var updater: SPUUpdater?
+@MainActor
+final class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
+    static let shared = SoftwareUpdater()
+
+    private var controller: SPUStandardUpdaterController?
     private var automaticallyChecksForUpdatesObservation: NSKeyValueObservation?
     private var lastUpdateCheckDateObservation: NSKeyValueObservation?
-    private var appcastURL = URL(
-        string: "https://github.com/CodeEditApp/CodeEdit/releases/download/latest/appcast.xml"
-    )!
+    private var appcastURL: URL?
 
     @Published var automaticallyChecksForUpdates = false {
         didSet {
-            updater?.automaticallyChecksForUpdates = automaticallyChecksForUpdates
+            guard let updater = controller?.updater,
+                  updater.automaticallyChecksForUpdates != automaticallyChecksForUpdates else { return }
+            updater.automaticallyChecksForUpdates = automaticallyChecksForUpdates
         }
     }
 
@@ -30,60 +33,47 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, @unchecke
         }
     }
 
-    private var feedURLTask: Task<(), Never>?
-
-    private func setFeedURL() async {
+    private func loadFeedURL() async {
         let url = URL(string: "https://api.github.com/repos/CodeEditApp/CodeEdit/releases/latest")!
-        let request = URLRequest(url: url)
-        guard let data = try? await URLSession.shared.data(for: request),
-              let result = try? JSONDecoder().decode(GHAPIResult.self, from: data.0) else {
-            await MainActor.run {
-                self.updater?.setFeedURL(nil)
-            }
-            return
-        }
-        await MainActor.run {
-            appcastURL = URL(
-                string: "https://github.com/CodeEditApp/CodeEdit/releases/download/\(result.tagName)/appcast.xml"
-            )!
-            self.updater?.setFeedURL(appcastURL)
-        }
+        guard let (data, _) = try? await URLSession.shared.data(from: url),
+              let result = try? JSONDecoder().decode(GHAPIResult.self, from: data) else { return }
+        appcastURL = URL(string: "https://github.com/CodeEditApp/CodeEdit/releases/download/")?
+            .appendingPathComponent(result.tagName)
+            .appendingPathComponent("appcast.xml")
     }
 
-    override init() {
+    override private init() {
         super.init()
-        updater = SPUStandardUpdaterController(
-            startingUpdater: true,
+        let controller = SPUStandardUpdaterController(
+            startingUpdater: false,
             updaterDelegate: self,
             userDriverDelegate: nil
-        ).updater
+        )
+        self.controller = controller
+        let updater = controller.updater
 
-        feedURLTask = Task {
-            await setFeedURL()
-        }
+        // Earlier releases persisted a feed override through the old Sparkle API.
+        updater.clearFeedURLFromUserDefaults()
+        includePrereleaseVersions = UserDefaults.standard.bool(forKey: "includePrereleaseVersions")
+        automaticallyChecksForUpdates = updater.automaticallyChecksForUpdates
+        lastUpdateCheckDate = updater.lastUpdateCheckDate
 
-        automaticallyChecksForUpdatesObservation = updater?.observe(
-            \.automaticallyChecksForUpdates,
-            options: [.initial, .new, .old],
-            changeHandler: { [unowned self] updater, change in
-                guard change.newValue != change.oldValue else { return }
+        automaticallyChecksForUpdatesObservation = updater.observe(
+            \.automaticallyChecksForUpdates
+        ) { [weak self] _, _ in
+            Task { @MainActor in
+                guard let self, let updater = self.controller?.updater,
+                      self.automaticallyChecksForUpdates != updater.automaticallyChecksForUpdates else { return }
                 self.automaticallyChecksForUpdates = updater.automaticallyChecksForUpdates
             }
-        )
-
-        lastUpdateCheckDateObservation = updater?.observe(
-            \.lastUpdateCheckDate,
-            options: [.initial, .new, .old],
-            changeHandler: { [unowned self] updater, _ in
-                self.lastUpdateCheckDate = updater.lastUpdateCheckDate
+        }
+        lastUpdateCheckDateObservation = updater.observe(\.lastUpdateCheckDate) { [weak self] _, _ in
+            Task { @MainActor in
+                self?.lastUpdateCheckDate = self?.controller?.updater.lastUpdateCheckDate
             }
-        )
-
-        includePrereleaseVersions = UserDefaults.standard.bool(forKey: "includePrereleaseVersions")
-    }
-
-    deinit {
-        feedURLTask?.cancel()
+        }
+        controller.startUpdater()
+        Task { [weak self] in await self?.loadFeedURL() }
     }
 
     func allowedChannels(for updater: SPUUpdater) -> Set<String> {
@@ -94,8 +84,12 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, @unchecke
         // return []
     }
 
+    func feedURLString(for updater: SPUUpdater) -> String? {
+        appcastURL?.absoluteString
+    }
+
     func checkForUpdates() {
-        updater?.checkForUpdates()
+        controller?.checkForUpdates(nil)
     }
 
     private struct GHAPIResult: Codable {

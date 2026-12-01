@@ -12,11 +12,7 @@ struct WorkspacePanelView<Tab: WorkspacePanelTab, ViewModel: ObservableObject, B
     @Binding var selectedTab: Tab?
     @Binding var tabItems: [Tab]
 
-    @Environment(\.colorScheme)
-    private var colorScheme
-
     var sidebarPosition: SettingsData.SidebarTabBarPosition
-    var darkDivider: Bool
     let padSideItemVertically: Bool
     let sideOnTrailing: Bool
     let sidebarPadding: () -> (Edge.Set, CGFloat)
@@ -27,7 +23,6 @@ struct WorkspacePanelView<Tab: WorkspacePanelTab, ViewModel: ObservableObject, B
         selectedTab: Binding<Tab?>,
         tabItems: Binding<[Tab]>,
         sidebarPosition: SettingsData.SidebarTabBarPosition,
-        darkDivider: Bool = false,
         padSideItemVertically: Bool = false,
         sideOnTrailing: Bool = false,
         sidebarPadding: @escaping () -> (Edge.Set, CGFloat) = { ([], 0) },
@@ -37,13 +32,8 @@ struct WorkspacePanelView<Tab: WorkspacePanelTab, ViewModel: ObservableObject, B
         self._selectedTab = selectedTab
         self._tabItems = tabItems
         self.sidebarPosition = sidebarPosition
-        self.darkDivider = darkDivider
         self.padSideItemVertically = padSideItemVertically
-        if #available(macOS 26, *) {
-            self.sideOnTrailing = sideOnTrailing
-        } else {
-            self.sideOnTrailing = false
-        }
+        self.sideOnTrailing = sideOnTrailing
         self.sidebarPadding = sidebarPadding
         self.bottomAccessory = bottomAccessory()
     }
@@ -53,7 +43,6 @@ struct WorkspacePanelView<Tab: WorkspacePanelTab, ViewModel: ObservableObject, B
         selectedTab: Binding<Tab?>,
         tabItems: Binding<[Tab]>,
         sidebarPosition: SettingsData.SidebarTabBarPosition,
-        darkDivider: Bool = false,
         padSideItemVertically: Bool = false,
         sidebarPadding: @escaping () -> (Edge.Set, CGFloat) = { ([], 0) },
         sideOnTrailing: Bool = false,
@@ -62,13 +51,8 @@ struct WorkspacePanelView<Tab: WorkspacePanelTab, ViewModel: ObservableObject, B
         self._selectedTab = selectedTab
         self._tabItems = tabItems
         self.sidebarPosition = sidebarPosition
-        self.darkDivider = darkDivider
         self.padSideItemVertically = padSideItemVertically
-        if #available(macOS 26, *) {
-            self.sideOnTrailing = sideOnTrailing
-        } else {
-            self.sideOnTrailing = false
-        }
+        self.sideOnTrailing = sideOnTrailing
         self.sidebarPadding = sidebarPadding
         self.bottomAccessory = EmptyView()
     }
@@ -77,11 +61,6 @@ struct WorkspacePanelView<Tab: WorkspacePanelTab, ViewModel: ObservableObject, B
         VStack(spacing: 0) {
             if let selection = selectedTab {
                 selection
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        if #unavailable(macOS 26) {
-                            bottomAccessory
-                        }
-                    }
             } else {
                 CEContentUnavailableView("No Selection")
             }
@@ -98,43 +77,19 @@ struct WorkspacePanelView<Tab: WorkspacePanelTab, ViewModel: ObservableObject, B
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if sidebarPosition == .top {
-                VStack(spacing: 0) {
-                    if #unavailable(macOS 26) {
-                        Divider()
-                    }
-
-                    WorkspacePanelTabBar(items: $tabItems, selection: $selectedTab, position: sidebarPosition)
-
-                    if #unavailable(macOS 26) {
-                        Divider()
-                    }
-                }
-                .padding(sidebarPadding().0, sidebarPadding().1)
-            } else if !darkDivider, #unavailable(macOS 26) {
-                Divider()
+                WorkspacePanelTabBar(items: $tabItems, selection: $selectedTab, position: sidebarPosition)
+                    .padding(sidebarPadding().0, sidebarPadding().1)
             }
         }
-        .if(.tahoe) {
-            $0.clipped()
-        }
+        .clipped()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if #available(macOS 26, *) {
-                bottomAccessory
-            }
+            bottomAccessory
         }
     }
 
     @ViewBuilder private var sideTabBar: some View {
-        HStack(spacing: 0) {
-            WorkspacePanelTabBar(items: $tabItems, selection: $selectedTab, position: sidebarPosition)
-                .if(.tahoe) {
-                    $0.padding(.vertical, padSideItemVertically ? 8 : 0)
-                        .padding(sideOnTrailing ? .trailing : .leading, 8)
-                }
-            if #unavailable(macOS 26) {
-                Divider()
-                    .overlay(Color(nsColor: darkDivider && colorScheme == .dark ? .black : .clear))
-            }
-        }
+        WorkspacePanelTabBar(items: $tabItems, selection: $selectedTab, position: sidebarPosition)
+            .padding(.vertical, padSideItemVertically ? 8 : 0)
+            .padding(sideOnTrailing ? .trailing : .leading, 8)
     }
 }

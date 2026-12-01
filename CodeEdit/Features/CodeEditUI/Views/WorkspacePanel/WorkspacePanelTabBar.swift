@@ -47,79 +47,45 @@ struct WorkspacePanelTabBar<Tab: WorkspacePanelTab>: View {
     }
 
     @ViewBuilder var topBody: some View {
-        GeometryReader { proxy in
-            iconsView(size: proxy.size)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .animation(.default, value: items)
-        }
-        .clipped()
-        .if(.tahoe) {
-            $0.frame(maxWidth: .infinity, idealHeight: 28).padding(.horizontal, 8)
-        } else: {
-            $0.frame(maxWidth: .infinity, idealHeight: 27)
-        }
-        .fixedSize(horizontal: false, vertical: true)
+        iconsView
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .animation(.default, value: items)
+            .clipped()
+            .frame(maxWidth: .infinity, idealHeight: 28)
+            .padding(.horizontal, 8)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder var sideBody: some View {
-        GeometryReader { proxy in
-            iconsView(size: proxy.size)
-                .if(!.tahoe) {
-                    $0.padding(.vertical, 5).frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .animation(.default, value: items)
-        }
-        .clipped()
-        .if(.tahoe) {
-            $0.frame(idealWidth: 26, maxHeight: .infinity)
-        } else: {
-            $0.frame(idealWidth: 40, maxHeight: .infinity)
-        }
-        .fixedSize(horizontal: true, vertical: false)
+        iconsView
+            .animation(.default, value: items)
+            .clipped()
+            .frame(idealWidth: 26, maxHeight: .infinity)
+            .fixedSize(horizontal: true, vertical: false)
     }
 
-    @ViewBuilder
-    func iconsView(size: CGSize) -> some View {
+    @ViewBuilder var iconsView: some View {
         let layout = position == .top
             ? AnyLayout(HStackLayout(spacing: 0))
             : AnyLayout(VStackLayout(spacing: 0))
 
         layout {
-            if #available(macOS 26, *) {
-                ForEach(Array(items.enumerated()), id: \.element) { (idx, tab) in
-                    tabViewTahoe(tab, next: items[safe: idx + 1], size: size)
-                }
-            } else {
-                ForEach(items) { tab in
-                    tabView(tab, size: size)
-                }
-            }
-
-            if position == .side, #unavailable(macOS 26) {
-                Spacer()
+            ForEach(Array(items.enumerated()), id: \.element) { (idx, tab) in
+                tabView(tab, next: items[safe: idx + 1])
             }
         }
-        .if(.tahoe) {
-            if #available(macOS 14.0, *) {
-                $0.background(GlassEffectView(tintColor: .secondarySystemFill)).clipShape(Capsule())
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func tabView(_ tab: Tab, size: CGSize) -> some View {
-        IconButton(tab: tab, size: size, position: position, selection: $selection)
-            .offset(
-                x: (position == .top) ? (tabOffsets[tab] ?? 0) : 0,
-                y: (position == .side) ? (tabOffsets[tab] ?? 0) : 0
+        .background {
+            GlassEffectView(
+                tintColor: .secondarySystemFill,
+                cornerRadius: 14,
+                isInteractive: true
             )
-            .background(makeTabItemGeometryReader(tab: tab))
-            .simultaneousGesture(makeAreaTabDragGesture(tab: tab))
+        }
+        .clipShape(Capsule())
     }
 
-    @available(macOS 26, *)
     @ViewBuilder
-    private func tabViewTahoe(_ tab: Tab, next: Tab?, size: CGSize) -> some View {
+    private func tabView(_ tab: Tab, next: Tab?) -> some View {
         let layout = position == .top
             ? AnyLayout(HStackLayout(spacing: 0))
             : AnyLayout(VStackLayout(spacing: 0))
@@ -130,7 +96,7 @@ struct WorkspacePanelTabBar<Tab: WorkspacePanelTab>: View {
             ? 5
             : 2
 
-        IconButton(tab: tab, size: size, position: position, selection: $selection)
+        IconButton(tab: tab, position: position, selection: $selection)
             .offset(
                 x: (position == .top) ? (tabOffsets[tab] ?? 0) : 0,
                 y: (position == .side) ? (tabOffsets[tab] ?? 0) : 0

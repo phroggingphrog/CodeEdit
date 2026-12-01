@@ -111,12 +111,16 @@ extension ProjectNavigatorViewController: NSOutlineViewDelegate {
             reveal(item)
         }
         let row = outlineView.row(forItem: item)
-        if row == -1 {
-            outlineView.deselectRow(outlineView.selectedRow)
-        }
+        selectNavigatorRow(row)
+    }
+
+    private func selectNavigatorRow(_ row: Int) {
+        let indexes = row >= 0 ? IndexSet(integer: row) : IndexSet()
+        guard outlineView.selectedRowIndexes != indexes else { return }
+        let shouldNotify = shouldSendSelectionUpdate
         shouldSendSelectionUpdate = false
-        outlineView.selectRowIndexes(.init(integer: row), byExtendingSelection: false)
-        shouldSendSelectionUpdate = true
+        defer { shouldSendSelectionUpdate = shouldNotify }
+        outlineView.selectRowIndexes(indexes, byExtendingSelection: false)
     }
 
     /// Reveals the given `fileItem` in the outline view by expanding all the parent directories of the file.
@@ -127,9 +131,7 @@ extension ProjectNavigatorViewController: NSOutlineViewDelegate {
             expandParent(item: parent)
         }
         let row = outlineView.row(forItem: fileItem)
-        shouldSendSelectionUpdate = false
-        outlineView.selectRowIndexes(.init(integer: row), byExtendingSelection: false)
-        shouldSendSelectionUpdate = true
+        selectNavigatorRow(row)
 
         if row < 0 {
             let alert = NSAlert()

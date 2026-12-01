@@ -13,14 +13,21 @@ import Foundation
 class GitConfigClient: @unchecked Sendable {
     private let projectURL: URL?
     private let shellClient: ShellClient
+    private let gitExecutable: String?
 
     /// Initializes a new GitConfigClient.
     /// - Parameters:
     ///   - projectURL: The project directory URL (if any).
     ///   - shellClient: The client responsible for executing shell commands.
-    init(projectURL: URL? = nil, shellClient: ShellClient) {
+    ///   - gitExecutable: The Git binary to run, see ``GitExecutableResolver``.
+    init(
+        projectURL: URL? = nil,
+        shellClient: ShellClient,
+        gitExecutable: String? = GitExecutableResolver.resolve()
+    ) {
         self.projectURL = projectURL
         self.shellClient = shellClient
+        self.gitExecutable = gitExecutable
     }
 
     /// Runs a Git configuration command.
@@ -29,16 +36,10 @@ class GitConfigClient: @unchecked Sendable {
     ///   - global: Whether to apply the command globally or locally.
     /// - Returns: The command output as a string.
     private func runConfigCommand(_ command: String, global: Bool) async throws -> String {
-        var fullCommand = "git config"
-
-        if global {
-            fullCommand += " --global"
-        } else if let projectURL = projectURL {
-            fullCommand = "cd \(projectURL.relativePath.escapedDirectory()); " + fullCommand
-        }
-
-        fullCommand += " \(command)"
-        return try shellClient.run(fullCommand)
+        let arguments = global ? "config --global \(command)" : "config \(command)"
+        return try shellClient.run(
+            GitExecutableResolver.command(arguments, in: global ? nil : projectURL, executable: gitExecutable)
+        )
     }
 
     /// Retrieves a Git configuration value.

@@ -139,11 +139,16 @@ final class CodeFileDocument: NSDocument, ObservableObject {
     // MARK: - Data
 
     override func data(ofType _: String) throws -> Data {
-        guard let sourceEncoding, let data = (content?.string as NSString?)?.data(using: sourceEncoding.nsValue) else {
-            Self.logger.error("Failed to encode contents to \(self.sourceEncoding.debugDescription)")
-            throw CodeFileError.failedToEncode
+        // `NSDocument` encodes documents synchronously on the main thread, while the document state is main actor
+        // isolated.
+        try MainActor.assumeIsolated {
+            guard let sourceEncoding,
+                  let data = (content?.string as NSString?)?.data(using: sourceEncoding.nsValue) else {
+                Self.logger.error("Failed to encode contents to \(self.sourceEncoding.debugDescription)")
+                throw CodeFileError.failedToEncode
+            }
+            return data
         }
-        return data
     }
 
     // MARK: - Read
@@ -151,6 +156,15 @@ final class CodeFileDocument: NSDocument, ObservableObject {
     /// This function is used for decoding files.
     /// It should not throw error as unsupported files can still be opened by QLPreviewView.
     override func read(from data: Data, ofType _: String) throws {
+        // `NSDocument` reads synchronously on the main thread, while the document state is main actor isolated.
+        try MainActor.assumeIsolated {
+            try readContent(from: data)
+        }
+    }
+
+    /// Populates the document's content and encoding from raw file data.
+    /// - Parameter data: The data read from disk.
+    private func readContent(from data: Data) throws {
         var nsString: NSString?
         let rawEncoding = NSString.stringEncoding(
             for: data,
@@ -225,14 +239,27 @@ final class CodeFileDocument: NSDocument, ObservableObject {
     /// All operations are done with the ``autosaveTimerLock`` acquired (including the scheduled autosave) to ensure
     /// correct timing when scheduling or cancelling timers.
     override func scheduleAutosaving() {
+        // Autosaving is scheduled by `NSDocument` on the main thread; timers and document state are main actor
+        // isolated.
+        MainActor.assumeIsolated {
+            scheduleAutosavingTimer()
+        }
+    }
+
+    /// Schedules or cancels the autosave timer. Must be called on the main actor.
+    private func scheduleAutosavingTimer() {
         autosaveTimerLock.withLock {
             if self.hasUnautosavedChanges {
                 guard autosaveTimer == nil else { return }
                 autosaveTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: false) { [weak self] timer in
-                    self?.autosaveTimerLock.withLock {
-                        guard timer.isValid else { return }
-                        self?.autosaveTimer = nil
-                        self?.autosave(withDelegate: nil, didAutosave: nil, contextInfo: nil)
+                    // Timer blocks run on the run loop that scheduled them, which is the main run loop here.
+                    let timerIsValid = timer.isValid
+                    MainActor.assumeIsolated {
+                        self?.autosaveTimerLock.withLock {
+                            guard timerIsValid else { return }
+                            self?.autosaveTimer = nil
+                            self?.autosave(withDelegate: nil, didAutosave: nil, contextInfo: nil)
+                        }
                     }
                 }
             } else {
@@ -252,25 +279,33 @@ final class CodeFileDocument: NSDocument, ObservableObject {
     /// To determine if we can reload the file, we check if the document has outstanding edits. If not, we reload the
     /// file.
     override func presentedItemDidChange() {
-        if fileModificationDate != getModificationDate() {
-            guard isDocumentEdited else {
-                fileModificationDate = getModificationDate()
-                if let fileURL, let fileType {
-                    // File-presenter callbacks must finish reading before returning to avoid duplicate reads.
-                    // A caller already on the main thread must not synchronously dispatch to the same queue.
-                    if Thread.isMainThread {
-                        try? self.read(from: fileURL, ofType: fileType)
-                    } else {
-                        DispatchQueue.main.sync {
-                            try? self.read(from: fileURL, ofType: fileType)
-                        }
-                    }
-                }
-                return
+        // Called by the file presenter on whichever thread it uses; the document state it inspects is main actor
+        // isolated, so hop there when needed.
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.presentedItemDidChange()
             }
+            return
         }
 
+        MainActor.assumeIsolated {
+            reloadIfChangedOnDisk()
+        }
         super.presentedItemDidChange()
+    }
+
+    /// Reloads the document when its file changed on disk and there are no outstanding edits.
+    private func reloadIfChangedOnDisk() {
+        guard fileModificationDate != getModificationDate(), !isDocumentEdited else {
+            return
+        }
+
+        fileModificationDate = getModificationDate()
+        if let fileURL, let fileType {
+            // File-presenter callbacks must finish reading before returning to avoid duplicate reads, so this reads
+            // synchronously instead of dispatching a second read.
+            try? self.read(from: fileURL, ofType: fileType)
+        }
     }
 
     /// Helper to find the last modified date of the represented file item.
@@ -310,10 +345,13 @@ final class CodeFileDocument: NSDocument, ObservableObject {
         forType typeName: String,
         saveOperation: NSDocument.SaveOperationType
     ) -> String? {
-        guard let fileTypeName = Self.fileTypeExtension[typeName] else {
-            return super.fileNameExtension(forType: typeName, saveOperation: saveOperation)
+        // `NSDocument` derives the file name extension on the main thread while saving.
+        return MainActor.assumeIsolated {
+            guard let fileTypeName = Self.fileTypeExtension[typeName] else {
+                return super.fileNameExtension(forType: typeName, saveOperation: saveOperation)
+            }
+            return fileTypeName
         }
-        return fileTypeName
     }
 
     /// Determines the code language of the document.
@@ -338,7 +376,7 @@ final class CodeFileDocument: NSDocument, ObservableObject {
 
 // MARK: LanguageServerDocument
 
-extension CodeFileDocument: @preconcurrency LanguageServerDocument {
+extension CodeFileDocument: LanguageServerDocument {
     /// A stable string to use when identifying documents with language servers.
     /// Needs to be a valid URI, so always returns with the `file://` prefix to indicate it's a file URI.
     var languageServerURI: String? {

@@ -19,7 +19,7 @@ import Combine
 final class Settings: ObservableObject {
 
     /// The publicly available singleton instance of ``SettingsModel``
-    static nonisolated(unsafe) let shared: Settings = .init()
+    nonisolated(unsafe) static let shared: Settings = .init()
 
     private var storeTask: AnyCancellable!
 

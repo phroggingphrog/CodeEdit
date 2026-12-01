@@ -13,7 +13,7 @@ import GRDB
 /// Discovery of available extension endpoints.
 final class ExtensionDiscovery: ObservableObject, @unchecked Sendable {
     /// Shared instance of this class.
-    static nonisolated(unsafe) let shared = ExtensionDiscovery()
+    static let shared = ExtensionDiscovery()
 
     /// Endpoint used by extensions.
     static let endPointIdentifier = "codeedit.extension"

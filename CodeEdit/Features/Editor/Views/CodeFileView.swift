@@ -17,11 +17,10 @@ struct CodeFileView: View {
     @ObservedObject private var editorInstance: EditorInstance
     @ObservedObject private var codeFile: CodeFileDocument
 
-    @State private var treeSitterClient: TreeSitterClient = TreeSitterClient()
+    @State private var treeSitterClient = TreeSitterClient()
 
     /// Any coordinators passed to the view.
     private var textViewCoordinators: [TextViewCoordinator]
-    private var highlightProviders: [any HighlightProviding] = []
 
     @AppSettings(\.textEditing.defaultTabWidth)
     var defaultTabWidth
@@ -67,8 +66,6 @@ struct CodeFileView: View {
 
     @ObservedObject private var themeModel: ThemeModel = .shared
 
-    @State private var treeSitter = TreeSitterClient()
-
     private var cancellables = Set<AnyCancellable>()
 
     private let isEditable: Bool
@@ -92,8 +89,6 @@ struct CodeFileView: View {
             codeFile.openOptions = nil
             editorInstance.cursorPositions = openOptions.cursorPositions
         }
-
-        highlightProviders = [codeFile.languageServerObjects.highlightProvider] + [treeSitterClient]
 
         codeFile
             .contentCoordinator
@@ -166,12 +161,10 @@ struct CodeFileView: View {
                     editorInstance.replaceTextSubject.send(newState.replaceText)
                 }
             ),
-            highlightProviders: highlightProviders,
+            highlightProviders: [codeFile.languageServerObjects.highlightProvider, treeSitterClient],
             undoManager: undoRegistration.manager(forFile: editorInstance.file),
             coordinators: textViewCoordinators
         )
-        // This view needs to refresh when the codefile changes. The file URL is too stable.
-        .id(ObjectIdentifier(codeFile))
         .background {
             if colorScheme == .dark {
                 EffectView(.underPageBackground)

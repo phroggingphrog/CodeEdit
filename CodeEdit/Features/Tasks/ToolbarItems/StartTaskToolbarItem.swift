@@ -23,7 +23,8 @@ final class StartTaskToolbarItem: NSToolbarItem {
         let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
         image = image?.withSymbolConfiguration(config) ?? image
 
-        paletteLabel = "Start Task"
+        label = "Start Task"
+        paletteLabel = label
         toolTip = "Run the selected task"
         target = self
         action = #selector(startTask)

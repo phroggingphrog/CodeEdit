@@ -10,20 +10,10 @@ import SwiftUI
 extension WorkspacePanelTabBar {
     struct IconButton: View {
         let tab: Tab
-        let scale: Image.Scale = .medium
-        let size: CGSize
 
         var position: SettingsData.SidebarTabBarPosition
 
         @Binding var selection: Tab?
-
-        var symbolVariant: SymbolVariants {
-            if #unavailable(macOS 26), selection == tab {
-                .fill
-            } else {
-                .none
-            }
-        }
 
         var body: some View {
             Button {
@@ -31,18 +21,13 @@ extension WorkspacePanelTabBar {
             } label: {
                 getSafeImage(named: tab.systemImage, accessibilityDescription: tab.title)
                     .font(.system(size: 13))
-                    .symbolVariant(symbolVariant)
                     .help(tab.title)
                     .frame(maxWidth: .infinity)
             }
-            .if(.tahoe) {
-                $0.buttonStyle(capsuleButtonStyle)
-            } else: {
-                $0.buttonStyle(buttonStyle)
-            }
-            .focusable(false)
+            .buttonStyle(capsuleButtonStyle)
             .accessibilityIdentifier("WorkspacePanelTab-\(tab.title)")
             .accessibilityLabel(tab.title)
+            .accessibilityAddTraits(tab == selection ? [.isSelected] : [])
         }
 
         private func getSafeImage(named: String, accessibilityDescription: String?) -> Image {
@@ -55,31 +40,17 @@ extension WorkspacePanelTabBar {
         }
 
         private var capsuleButtonStyle: CapsuleButtonStyle {
-            if #available(macOS 26, *) {
-                if position == .side {
-                    .capsuleIcon(
-                        isActive: tab == selection,
-                        size: CGSize(width: 26, height: 40)
-                    )
-                } else {
-                    .capsuleIcon(
-                        isActive: tab == selection,
-                        height: 28
-                    )
-                }
-            } else {
-                fatalError("Used on non tahoe platform")
-            }
-        }
-
-        private var buttonStyle: IconButtonStyle {
-            .icon(
-                isActive: tab == selection,
-                size: CGSize(
-                    width: position == .side ? 24 : 42,
-                    height: position == .side ? 40 : size.height
+            if position == .side {
+                .capsuleIcon(
+                    isActive: tab == selection,
+                    size: CGSize(width: 26, height: 40)
                 )
-            )
+            } else {
+                .capsuleIcon(
+                    isActive: tab == selection,
+                    height: 28
+                )
+            }
         }
     }
 }

@@ -19,10 +19,11 @@ internal struct StatusBarToggleUtilityAreaButton: View {
         } label: {
             Image(systemName: "square.bottomthird.inset.filled")
         }
-        .buttonStyle(.icon)
+        .buttonStyle(.icon(isActive: !utilityAreaViewModel.isCollapsed))
         .keyboardShortcut("Y", modifiers: [.command, .shift])
         .help(utilityAreaViewModel.isCollapsed ? "Show the Utility area" : "Hide the Utility area")
-        .onHover { isHovering($0) }
+        .accessibilityLabel("Toggle Utility Area")
+        .accessibilityAddTraits(utilityAreaViewModel.isCollapsed ? [] : [.isSelected])
         .onChange(of: controlActiveState) { _, newValue in
             if newValue == .key {
                 CommandManager.shared.addCommand(

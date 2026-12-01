@@ -126,14 +126,14 @@ struct ProjectNavigatorToolbarBottom: View {
                     alert.runModal()
                 }
             }
-        } label: {}
-        .background {
+        } label: {
             Image(systemName: "plus")
-                .accessibilityHidden(true)
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.borderless)
         .menuIndicator(.hidden)
-        .frame(maxWidth: 18, alignment: .center)
+        .controlSize(.small)
+        .fixedSize()
         .opacity(activeState == .inactive ? 0.45 : 1)
         .accessibilityLabel("Add Folder or File")
         .accessibilityIdentifier("addButton")

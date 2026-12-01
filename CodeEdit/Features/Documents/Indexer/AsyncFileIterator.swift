@@ -33,7 +33,7 @@ struct AsyncFileIterator: AsyncSequence, AsyncIteratorProtocol {
             }
 
             let fileURL = fileURLs[currentIdx]
-            if let content = try? String(contentsOf: fileURL) {
+            if let content = FileHelper.readText(at: fileURL) {
                 foundContent = TextFile(url: fileURL.standardizedFileURL, text: content)
             } else {
                 currentIdx += 1

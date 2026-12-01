@@ -189,6 +189,7 @@ extension SettingsData {
         case dark
 
         /// Applies the selected appearance
+        @MainActor
         func applyAppearance() {
             switch self {
             case .system:

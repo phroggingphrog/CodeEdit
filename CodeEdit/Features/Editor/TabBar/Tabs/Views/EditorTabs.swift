@@ -367,19 +367,15 @@ struct EditorTabs: View {
                 )
                 .opacity((scrollTrailingOffset ?? 0) <= 0 ? 0 : 1)
             }
-            .if(.tahoe) {
-                if #available(macOS 26.0, *) {
-                    // Unfortunate triple if here due to needing to compile on
-                    // earlier Xcodes.
-#if compiler(>=6.2)
-                    $0.background(GlassEffectView(tintColor: .tertiarySystemFill))
-                        .clipShape(Capsule())
-                        .clipped()
-#else
-                    $0
-#endif
-                }
+            .background {
+                GlassEffectView(
+                    tintColor: .tertiarySystemFill,
+                    cornerRadius: EditorTabBarView.height / 2,
+                    isInteractive: true
+                )
             }
+            .clipShape(Capsule())
+            .clipped()
         }
     }
 

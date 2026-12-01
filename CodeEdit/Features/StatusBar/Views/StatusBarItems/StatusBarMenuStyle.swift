@@ -18,7 +18,8 @@ struct StatusBarMenuStyle: MenuStyle {
     func makeBody(configuration: Configuration) -> some View {
         Menu(configuration)
             .controlSize(.small)
-            .menuStyle(.borderlessButton)
+            .menuStyle(.button)
+            .buttonStyle(.borderless)
             .opacity(controlActive == .inactive
                 ? colorScheme == .dark ? 0.66 : 1
                 : colorScheme == .dark ? 0.54 : 0.72)

@@ -9,7 +9,7 @@ import Foundation
 
 extension SearchIndexer {
     /// A file based index
-    public class File: SearchIndexer {
+    public class File: SearchIndexer, @unchecked Sendable {
         /// The file url where the index is located
         public let fileURL: URL
 

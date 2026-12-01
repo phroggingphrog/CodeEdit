@@ -168,17 +168,14 @@ extension CEWorkspaceFileManager {
         // - file system can change outside of the editor
         let fileName = file.name
 
-        let deleteConfirmation = NSAlert()
-        deleteConfirmation.messageText = "Do you want to delete “\(fileName)”?"
-        deleteConfirmation.informativeText = "This item will be deleted immediately. You can't undo this action."
-        deleteConfirmation.alertStyle = .critical
-        deleteConfirmation.addButton(withTitle: "Delete")
-        deleteConfirmation.buttons.last?.hasDestructiveAction = true
-        deleteConfirmation.addButton(withTitle: "Cancel")
-        if !confirmDelete || deleteConfirmation.runModal() == .alertFirstButtonReturn { // "Delete" button
-            if fileManager.fileExists(atPath: file.url.path) {
-                try deleteFile(at: file.url)
-            }
+        let confirmed = !confirmDelete || MainActor.assumeIsolated {
+            Self.confirmDeletion(
+                message: "Do you want to delete “\(fileName)”?",
+                informativeText: "This item will be deleted immediately. You can't undo this action."
+            )
+        }
+        if confirmed, fileManager.fileExists(atPath: file.url.path) {
+            try deleteFile(at: file.url)
         }
     }
 
@@ -187,19 +184,34 @@ extension CEWorkspaceFileManager {
     ///   - files: The files to delete
     ///   - confirmDelete: True to present an alert to confirm the delete.
     public func batchDelete(files: Set<CEWorkspaceFile>, confirmDelete: Bool = true) throws {
-        let deleteConfirmation = NSAlert()
-        deleteConfirmation.messageText = "Are you sure you want to delete the \(files.count) selected items?"
-        // swiftlint:disable:next line_length
-        deleteConfirmation.informativeText = "\(files.count) items will be deleted immediately. You cannot undo this action."
-        deleteConfirmation.alertStyle = .critical
-        deleteConfirmation.addButton(withTitle: "Delete")
-        deleteConfirmation.buttons.last?.hasDestructiveAction = true
-        deleteConfirmation.addButton(withTitle: "Cancel")
-        if !confirmDelete || deleteConfirmation.runModal() == .alertFirstButtonReturn {
-            for file in files where fileManager.fileExists(atPath: file.url.path) {
-                try deleteFile(at: file.url)
-            }
+        let confirmed = !confirmDelete || MainActor.assumeIsolated {
+            Self.confirmDeletion(
+                message: "Are you sure you want to delete the \(files.count) selected items?",
+                informativeText: "\(files.count) items will be deleted immediately. You cannot undo this action."
+            )
         }
+        guard confirmed else { return }
+
+        for file in files where fileManager.fileExists(atPath: file.url.path) {
+            try deleteFile(at: file.url)
+        }
+    }
+
+    /// Asks the user to confirm deleting files or folders.
+    ///
+    /// `NSAlert` is main actor isolated, and deleting is only ever requested from the UI, so the confirmation is
+    /// presented on the main actor. Callers reach this through ``MainActor/assumeIsolated(_:)``.
+    /// - Returns: `true` if the user confirmed the deletion.
+    @MainActor
+    private static func confirmDeletion(message: String, informativeText: String) -> Bool {
+        let confirmation = NSAlert()
+        confirmation.messageText = message
+        confirmation.informativeText = informativeText
+        confirmation.alertStyle = .critical
+        confirmation.addButton(withTitle: "Delete")
+        confirmation.buttons.last?.hasDestructiveAction = true
+        confirmation.addButton(withTitle: "Cancel")
+        return confirmation.runModal() == .alertFirstButtonReturn
     }
 
     /// Delete a file from the file system.

@@ -100,9 +100,6 @@ final class CodeEditSplitViewController: NSSplitViewController {
 
     private func makeNavigator(view: some View) -> NSSplitViewItem {
         let navigator = NSSplitViewItem(sidebarWithViewController: NSHostingController(rootView: view))
-        if #unavailable(macOS 26) {
-            navigator.titlebarSeparatorStyle = .none
-        }
         navigator.isSpringLoaded = true
         navigator.minimumThickness = Self.minSidebarWidth
         navigator.collapseBehavior = .useConstraints
@@ -204,14 +201,7 @@ final class CodeEditSplitViewController: NSSplitViewController {
         }
 
         if resizedDivider == 0 {
-            let width: CGFloat
-            if #available(macOS 26, *) {
-                let panel = splitViewItems[0]
-                width = panel.viewController.view.frame.size.width
-            } else {
-                let panel = splitView.subviews[0]
-                width = panel.frame.size.width
-            }
+            let width = splitViewItems[0].viewController.view.frame.size.width
             if width > 0 {
                 workspace?.addToWorkspaceState(key: .splitViewWidth, value: width)
             }

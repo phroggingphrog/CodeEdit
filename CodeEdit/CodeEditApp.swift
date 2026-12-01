@@ -14,8 +14,6 @@ struct CodeEditApp: App {
     @NSApplicationDelegateAdaptor var appdelegate: AppDelegate
     @ObservedObject var settings = Settings.shared
 
-    let updater: SoftwareUpdater = SoftwareUpdater()
-
     init() {
         // Register singleton services before anything else
         ServiceContainer.register(

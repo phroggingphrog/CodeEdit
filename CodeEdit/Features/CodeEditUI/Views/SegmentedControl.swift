@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A view that creates a segmented control from an array of text labels.
+/// A segmented control built on the native macOS segmented picker.
 struct SegmentedControl: View {
     private var options: [String]
     private var prominent: Bool
@@ -31,100 +31,23 @@ struct SegmentedControl: View {
     }
 
     var body: some View {
-        HStack(spacing: 4) {
+        Picker("", selection: $preselectedIndex) {
             ForEach(options.indices, id: \.self) { index in
-                SegmentedControlItem(
-                    label: options[index],
-                    active: preselectedIndex == index,
-                    action: {
-                        preselectedIndex = index
-                    },
-                    prominent: prominent
-                )
-
+                Text(options[index])
+                    .tag(index)
             }
         }
-        .frame(height: 20)
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(.small)
+        .tint(prominent ? Color.accentColor : nil)
     }
 }
 
-struct SegmentedControlItem: View {
-    private let color: Color = Color(nsColor: .selectedControlColor)
-    let label: String
-    let active: Bool
-    let action: () -> Void
-    let prominent: Bool
-
-    @Environment(\.colorScheme)
-    private var colorScheme
-
-    @Environment(\.controlActiveState)
-    private var activeState
-
-    @State var isHovering: Bool = false
-
-    @State var isPressing: Bool = false
-
-    var body: some View {
-        Text(label)
-            .font(.subheadline)
-            .foregroundColor(textColor)
-            .opacity(textOpacity)
-            .frame(height: 20)
-            .padding(.horizontal, 7.5)
-            .background(
-                background
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 5))
-            .onTapGesture {
-                action()
-            }
-            .onHover { hover in
-                isHovering = hover
-            }
-            .pressAction {
-                isPressing = true
-            } onRelease: {
-                isPressing = false
-            }
-
+#Preview {
+    VStack {
+        SegmentedControl(.constant(0), options: ["Changes", "History", "Repository"], prominent: true)
     }
-
-    private var textColor: Color {
-        if prominent {
-            return active
-            ? .white
-            : .primary
-        } else {
-            return active
-            ? colorScheme == .dark ? .white : .accentColor
-            : .primary
-        }
-    }
-
-    private var textOpacity: Double {
-        if prominent {
-            return activeState != .inactive ? 1 : active ? 1 : 0.3
-        } else {
-            return activeState != .inactive ? 1 : active ? 0.5 : 0.3
-        }
-    }
-
-    @ViewBuilder private var background: some View {
-        if prominent {
-            if active {
-                Color.accentColor.opacity(activeState != .inactive ? 1 : 0.5)
-            } else {
-                Color(nsColor: colorScheme == .dark ? .white : .black)
-                .opacity(isPressing ? 0.10 : isHovering ? 0.05 : 0)
-            }
-        } else {
-            if active {
-                color.opacity(isPressing ? 1 : activeState != .inactive ? 0.75 : 0.5)
-            } else {
-                Color(nsColor: colorScheme == .dark ? .white : .black)
-                .opacity(isPressing ? 0.10 : isHovering ? 0.05 : 0)
-            }
-        }
-    }
+    .padding()
+    .frame(width: 320)
 }

@@ -49,26 +49,26 @@ struct EditorTabBarTrailingAccessories: View {
     }
 
     func editorOptionsMenu(codeFile: CodeFileDocument) -> some View {
-        // This is a button so it gets the same styling from the Group in `body`.
-        Button(action: {}, label: { Image(systemName: "slider.horizontal.3") })
-            .overlay {
-                Menu {
-                    Toggle("Show Minimap", isOn: $showMinimap)
-                        .keyboardShortcut("M", modifiers: [.command, .shift, .control])
-                    Divider()
-                    Toggle(
-                        "Wrap Lines",
-                        isOn: Binding(
-                            get: { [weak codeFile] in codeFile?.wrapLines ?? wrapLinesToEditorWidth },
-                            set: { [weak codeFile] in
-                                codeFile?.wrapLines = $0
-                            }
-                        )
-                    )
-                } label: {}
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-            }
+        Menu {
+            Toggle("Show Minimap", isOn: $showMinimap)
+                .keyboardShortcut("M", modifiers: [.command, .shift, .control])
+            Divider()
+            Toggle(
+                "Wrap Lines",
+                isOn: Binding(
+                    get: { [weak codeFile] in codeFile?.wrapLines ?? wrapLinesToEditorWidth },
+                    set: { [weak codeFile] in
+                        codeFile?.wrapLines = $0
+                    }
+                )
+            )
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .help("Editor Options")
+        .accessibilityLabel("Editor Options")
     }
 
     var splitviewButton: some View {

@@ -17,6 +17,15 @@ extension GitClient {
         do {
             let output = try await run("rev-parse --is-inside-work-tree")
             return output.trimmingCharacters(in: .whitespacesAndNewlines) == "true"
+        } catch let error as GitClientError {
+            switch error {
+            case .gitUnavailable, .gitNotRunnableInSandbox:
+                // Not a repository problem: Git itself could not run. Leave a trace for support.
+                logger.error("Unable to run git: \(error.description, privacy: .public)")
+            default:
+                break
+            }
+            return false
         } catch {
             return false
         }

@@ -134,7 +134,7 @@ extension ViewCommands {
             .keyboardShortcut("i", modifiers: [.control, .command])
 
             Button("\(utilityAreaCollapsed ? "Show" : "Hide") Utility Area") {
-                CommandManager.shared.executeCommand("open.drawer")
+                windowController?.workspace?.utilityAreaModel?.togglePanel()
             }
             .disabled(windowController == nil)
             .keyboardShortcut("y", modifiers: [.shift, .command])

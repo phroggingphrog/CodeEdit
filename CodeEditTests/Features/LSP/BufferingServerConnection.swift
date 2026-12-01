@@ -18,10 +18,10 @@ import JSONRPC
 actor BufferingServerConnection: ServerConnection {
     typealias ClientEventSequence = AsyncStream<([ClientRequest], [ClientNotification])>
 
-    public nonisolated let eventSequence: EventSequence
+    nonisolated public let eventSequence: EventSequence
 
     /// A sequence of all events.
-    public nonisolated let clientEventSequence: ClientEventSequence
+    nonisolated public let clientEventSequence: ClientEventSequence
     private var clientEventContinuation: ClientEventSequence.Continuation
 
     private var id = 0

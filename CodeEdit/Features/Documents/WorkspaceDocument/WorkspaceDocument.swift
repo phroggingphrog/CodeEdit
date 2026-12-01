@@ -48,7 +48,7 @@ final class WorkspaceDocument: NSDocument, ObservableObject, NSToolbarDelegate, 
     var undoRegistration: UndoManagerRegistration = UndoManagerRegistration()
 
     var notificationPanel = NotificationPanelViewModel()
-    private nonisolated(unsafe) var cancellables = Set<AnyCancellable>()
+    nonisolated(unsafe) private var cancellables = Set<AnyCancellable>()
 
     override init() {
         super.init()
@@ -172,7 +172,11 @@ final class WorkspaceDocument: NSDocument, ObservableObject, NSToolbarDelegate, 
     }
 
     override func read(from url: URL, ofType typeName: String) throws {
-        try initWorkspaceState(url)
+        // `NSDocument` reads synchronously on the main thread for workspaces, while the workspace model is main
+        // actor isolated. Assume that isolation rather than mutating model state from an unknown context.
+        try MainActor.assumeIsolated {
+            try initWorkspaceState(url)
+        }
     }
 
     override func write(to url: URL, ofType typeName: String) throws {}

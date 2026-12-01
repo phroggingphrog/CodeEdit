@@ -31,7 +31,7 @@ final class CodeEditWindowController: NSWindowController, NSToolbarDelegate, Obs
     var navigatorSidebarViewModel: NavigatorAreaViewModel?
 
     /// Cancelled only during teardown on the main thread.
-    internal nonisolated(unsafe) var cancellables = [AnyCancellable]()
+    nonisolated(unsafe) internal var cancellables = [AnyCancellable]()
 
     var splitViewController: CodeEditSplitViewController? {
         contentViewController as? CodeEditSplitViewController
@@ -66,12 +66,19 @@ final class CodeEditWindowController: NSWindowController, NSToolbarDelegate, Obs
         // -----
 
         observers = [
-            splitViewController.splitViewItems.first!.observe(\.isCollapsed, changeHandler: { [weak self] item, _ in
-                self?.navigatorCollapsed = item.isCollapsed
-            }),
-            splitViewController.splitViewItems.last!.observe(\.isCollapsed, changeHandler: { [weak self] item, _ in
-                self?.inspectorCollapsed = item.isCollapsed
-            })
+            splitViewController.splitViewItems.first!.observe(\.isCollapsed, options: [.new]) { [weak self] _, change in
+                // Split view items are laid out and observed on the main thread.
+                guard let isCollapsed = change.newValue else { return }
+                MainActor.assumeIsolated {
+                    self?.navigatorCollapsed = isCollapsed
+                }
+            },
+            splitViewController.splitViewItems.last!.observe(\.isCollapsed, options: [.new]) { [weak self] _, change in
+                guard let isCollapsed = change.newValue else { return }
+                MainActor.assumeIsolated {
+                    self?.inspectorCollapsed = isCollapsed
+                }
+            }
         ]
 
         setupToolbar()
@@ -203,7 +210,7 @@ final class CodeEditWindowController: NSWindowController, NSToolbarDelegate, Obs
         if workspace?.editorManager?.editorLayout.findSomeEditor(
             except: workspace?.editorManager?.activeEditor
         ) == nil {
-            NSApp.sendAction(#selector(NSWindow.performClose(_:)), to: NSApp.keyWindow, from: nil)
+            window?.performClose(sender)
         } else {
             workspace?.editorManager?.activeEditor.close()
         }

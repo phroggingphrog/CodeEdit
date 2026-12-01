@@ -16,7 +16,7 @@ import UserNotifications
 /// - Broadcasting notifications to workspaces
 final class NotificationManager: NSObject, ObservableObject, @unchecked Sendable {
     /// Shared instance for accessing the notification manager
-    static nonisolated(unsafe) let shared = NotificationManager()
+    static let shared = NotificationManager()
 
     /// Collection of all notifications, both read and unread
     @Published private(set) var notifications: [CENotification] = []

@@ -6,55 +6,33 @@
 //
 
 import SwiftUI
-import SwiftUIIntrospect
 
 struct SettingsForm<Content: View>: View {
     @Environment(\.colorScheme)
     private var colorScheme
     @Environment(\.controlActiveState)
     private var activeState
-    @EnvironmentObject var model: SettingsViewModel
+    @State private var isScrolledDown = false
     @ViewBuilder var content: Content
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    EmptyView()
-                } footer: {
-                    Rectangle()
-                        .frame(height: 0)
-                        .background(
-                            GeometryReader {
-                                Color.clear.preference(
-                                    key: ViewOffsetKey.self,
-                                    value: -$0.frame(in: .named("scroll")).origin.y
-                                )
-                            }
-                        )
-                        .onPreferenceChange(ViewOffsetKey.self) {
-                            if $0 <= -20.0 && !model.scrolledToTop {
-                                withAnimation {
-                                    model.scrolledToTop = true
-                                }
-                            } else if $0 > -20.0 && model.scrolledToTop {
-                                withAnimation {
-                                    model.scrolledToTop = false
-                                }
-                            }
-                        }
-                }
                 content
             }
-            .introspect(.scrollView, on: .macOS(.v10_15, .v11, .v12, .v13, .v14, .v15)) {
-                $0.scrollerInsets.top = 50
-            }
             .formStyle(.grouped)
-            .coordinateSpace(name: "scroll")
+            .contentMargins(.top, 50, for: .scrollIndicators)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top >= 20.0
+            } action: { _, scrolledDown in
+                withAnimation {
+                    isScrolledDown = scrolledDown
+                }
+            }
         }
-        .safeAreaInset(edge: .top, spacing: -50) {
+        .safeAreaInset(edge: .top, spacing: 0) {
             EffectView(.menu)
-                .opacity(!model.scrolledToTop ? 1 : 0)
+                .opacity(isScrolledDown ? 0 : 1)
                 .transaction { transaction in
                     transaction.animation = nil
                 }
@@ -68,7 +46,7 @@ struct SettingsForm<Content: View>: View {
                     )
                     .frame(height: colorScheme == .dark || activeState == .inactive ? 1 : 2)
                     .padding(.bottom, colorScheme == .dark || activeState == .inactive ? -1 : -2)
-                    .opacity(!model.scrolledToTop ? 1 : 0)
+                    .opacity(isScrolledDown ? 0 : 1)
                     .transition(.opacity)
                 }
                 .ignoresSafeArea()
