@@ -203,7 +203,7 @@ final class CodeEditWindowController: NSWindowController, NSToolbarDelegate, Obs
         if workspace?.editorManager?.editorLayout.findSomeEditor(
             except: workspace?.editorManager?.activeEditor
         ) == nil {
-            NSApp.sendAction(#selector(NSWindow.performClose(_:)), to: NSApp.keyWindow, from: nil)
+            window?.performClose(sender)
         } else {
             workspace?.editorManager?.activeEditor.close()
         }

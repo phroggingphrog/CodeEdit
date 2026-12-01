@@ -58,6 +58,24 @@ xcodebuild -project CodeEdit.xcodeproj -scheme CodeEdit -configuration Debug \
   CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= test-without-building
 ```
 
+## Mac mini follow-up on fork `main`
+
+The Mini runs macOS 27.0 (26A425) with Xcode 27.2 (27B52) and the macOS 27.2 SDK. The navigator smoke test passed from the unlocked Aqua session using the test configuration produced by `build-for-testing`. The system log records `Finished enabling Automation Mode` before the first test and `Finished disabling Automation Mode` after it. The Mini's normal authentication policy was active for both runs. The earlier timeouts stopped at the Automation Mode request. The reason the earlier system service stopped answering remains undetermined.
+
+The baseline run at `542480f0` reported 155 passed, four failed and two skipped. UI failures included creating a file in the test runner's private container without a write grant, hiding every interface panel, and closing a workspace with Command-W. The follow-up opens the write fixture through the macOS Open dialog and checks the new files on disk as well as in the navigator and tab bar. It also scopes editor highlighting state to the open document and targets the current workspace for Close Tab and Toggle Utility Area.
+
+The follow-up Debug build and strict signature verification passed. The full run ended with `TEST EXECUTE SUCCEEDED`: 140 unit tests and all 19 UI tests passed, with zero failures and two disabled task tests skipped. XCTest reported three SwiftUI warnings about publishing changes during view updates. This run did not emit the earlier Tree-sitter state warning. Results and build logs are in `/Users/acha/phrog-workspace/_runner/CodeEdit-macos27.XXXXXXXX.noindex/`.
+
+Use the generated `.xctestrun` path to run the tests separately from the build:
+
+```sh
+xcodebuild -xctestrun /path/to/CodeEdit_CodeEditTestPlan_macosx27.2-arm64.xctestrun \
+  -destination 'platform=macOS,arch=arm64' -parallel-testing-enabled NO \
+  -resultBundlePath /path/to/CodeEdit.xcresult test-without-building
+```
+
+On a fresh build directory, SwiftLint 0.59.1 can finish linting and still report `The folder “Output” doesn’t exist.` If this occurs, create `Output` in each generated `SwiftLint` directory under `DerivedData/Build/Intermediates.noindex/BuildToolPluginIntermediates` and rerun `build-for-testing`. The workaround affects only the generated build directory.
+
 ## Remaining work
 
-Resolve the Mini's UI automation initialization failure and run the UI suite. Review remaining unsafe concurrency escape hatches, finish deprecated API and availability-guard cleanup, and complete the planned UI redesign with light/dark and narrow/default window inspection.
+Review remaining concurrency and deprecation diagnostics and the planned UI redesign with light/dark and narrow/default window inspection.

@@ -15,22 +15,20 @@ final class ProjectNavigatorFileManagementUITests: XCTestCase {
     var navigator: XCUIElement!
     var path: String!
 
-    override func setUp() async throws {
-        // MainActor required for async compatibility which is required to make this method throwing
-        try await MainActor.run {
-            (app, path) = try App.launchWithTempDir()
+    private func prepareWorkspace(_ fixture: (XCUIApplication, String)) {
+        (app, path) = fixture
+        window = Query.getWindow(app)
+        XCTAssertTrue(window.waitForExistence(timeout: 5), "Window not found")
+        window.toolbars.firstMatch.click()
 
-            window = Query.getWindow(app)
-            XCTAssertTrue(window.exists, "Window not found")
-            window.toolbars.firstMatch.click()
-
-            navigator = Query.Window.getProjectNavigator(window)
-            XCTAssertTrue(navigator.exists, "Navigator not found")
-            XCTAssertEqual(Query.Navigator.getRows(navigator).count, 1, "Found more than just the root file.")
-        }
+        navigator = Query.Window.getProjectNavigator(window)
+        XCTAssertTrue(navigator.exists, "Navigator not found")
+        XCTAssertEqual(Query.Navigator.getRows(navigator).count, 1, "Found more than just the root file.")
     }
 
     func testNewFilesAppear() throws {
+        prepareWorkspace(try App.launchWithTempDir())
+
         // Create a few files, one in the base path and one inside a new folder. They should all appear in the navigator
 
         guard FileManager.default.createFile(atPath: path.appending("/newFile.txt"), contents: nil) else {
@@ -80,6 +78,8 @@ final class ProjectNavigatorFileManagementUITests: XCTestCase {
     }
 
     func testCreateNewFiles() throws {
+        prepareWorkspace(try App.launchWithWritableTempDir())
+
         // Add a few files with the navigator button
         for idx in 0..<5 {
             let addButton = window.descendants(matching: .any).matching(identifier: "addButton").firstMatch
@@ -87,24 +87,22 @@ final class ProjectNavigatorFileManagementUITests: XCTestCase {
             let addMenu = addButton.menus.firstMatch
             addMenu.menuItems["Add File"].click()
 
-            let selectedRows = Query.Navigator.getSelectedRows(navigator)
-            guard selectedRows.firstMatch.waitForExistence(timeout: 0.5) else {
-                XCTFail("No new selected rows appeared")
+            let title = idx > 0 ? "untitled\(idx)" : "untitled"
+            let newFileRow = Query.Navigator.getProjectNavigatorRow(fileTitle: title, navigator)
+            guard newFileRow.waitForExistence(timeout: 5) else {
+                XCTFail("The navigator didn't show \(title)")
                 return
             }
-
-            let title = idx > 0 ? "untitled\(idx)" : "untitled"
-
-            let newFileRow = selectedRows.firstMatch
-            XCTAssertEqual(newFileRow.descendants(matching: .textField).firstMatch.value as? String, title)
+            XCTAssertTrue(newFileRow.isSelected)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: path.appending("/\(title)")))
 
             let tabBar = Query.Window.getTabBar(window)
             XCTAssertTrue(tabBar.exists)
-            let readmeTab = Query.TabBar.getTab(labeled: title, tabBar)
-            XCTAssertTrue(readmeTab.exists)
+            let newFileTab = Query.TabBar.getTab(labeled: title, tabBar)
+            XCTAssertTrue(newFileTab.waitForExistence(timeout: 5))
 
             let newFileEditor = Query.Window.getFirstEditor(window)
-            XCTAssertTrue(newFileEditor.exists)
+            XCTAssertTrue(newFileEditor.waitForExistence(timeout: 5))
             XCTAssertNotNil(newFileEditor.value as? String)
         }
     }

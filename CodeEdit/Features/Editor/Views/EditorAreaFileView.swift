@@ -28,6 +28,8 @@ struct EditorAreaFileView: View {
                 editorInstance: editorInstance,
                 codeFile: codeFile
             )
+            // A new document at the same URL needs a fresh editor and parser.
+            .id(ObjectIdentifier(codeFile))
         } else {
             NonTextFileView(fileDocument: codeFile)
                 .padding(.top, edgeInsets.top - 1.74)

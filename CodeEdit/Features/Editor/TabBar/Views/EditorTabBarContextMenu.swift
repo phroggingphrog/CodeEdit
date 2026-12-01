@@ -42,7 +42,6 @@ struct EditorTabBarContextMenu: ViewModifier {
                         tabs.closeTab(file: item)
                     }
                 }
-                .keyboardShortcut("w", modifiers: [.command])
 
                 Button("Close Other Tabs") {
                     withAnimation {

@@ -43,10 +43,10 @@ struct FileCommands: Commands {
 
         CommandGroup(replacing: .saveItem) {
             Button("Close Tab") {
-                if NSApp.target(forAction: #selector(CodeEditWindowController.closeCurrentTab(_:))) != nil {
-                    NSApp.sendAction(#selector(CodeEditWindowController.closeCurrentTab(_:)), to: nil, from: nil)
+                if let workspaceController = NSApp.keyWindow?.windowController as? CodeEditWindowController {
+                    workspaceController.closeCurrentTab(NSApp)
                 } else {
-                    NSApp.sendAction(#selector(NSWindow.performClose(_:)), to: NSApp.keyWindow, from: nil)
+                    NSApp.keyWindow?.performClose(nil)
                 }
             }
             .keyboardShortcut("w")
